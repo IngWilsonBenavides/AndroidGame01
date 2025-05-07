@@ -49,26 +49,40 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         var lastTime = System.nanoTime()
         var unprocessed = 0.0
         var frames = 0
+        var ticks = 0
         var timer = System.currentTimeMillis()
 
         while (running) {
             val now = System.nanoTime()
             unprocessed += (now - lastTime) / NS_PER_TICK
             lastTime = now
+            var shouldRender = false
 
             // Procesar ticks fijos
             while (unprocessed >= 1) {
+                ticks++
                 tick()
                 unprocessed -= 1
+                shouldRender = true
             }
 
-            // Renderizar cada frame
-            render()
-            frames++
+            // Pausa corta para evitar CPU al 100%
+            try {
+                Thread.sleep(2)
+            } catch (e: InterruptedException) {
+                e.printStackTrace()
+            }
 
-            // Cada segundo, loguear fps y resetear contador
+            // Renderizar solo si hubo tick
+            if (shouldRender) {
+                frames++
+                render()
+            }
+
+            // Cada segundo, logear ticks y fps
             if (System.currentTimeMillis() - timer >= 1000) {
-                Log.i("MiApp", "\$frames fps")
+                Log.i("MiApp", "$ticks ticks, $frames fps")
+                ticks = 0
                 frames = 0
                 timer += 1000
             }
