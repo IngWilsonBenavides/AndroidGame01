@@ -1,11 +1,11 @@
 package com.w1ll1x.android_ld22.gfx
 
-data class Sprite(
-    var x: Int = 0,
-    var y: Int = 0,
-    var img: Int = 0,
-    var c0: Int = 0,
-    var c1: Int = 0,
-    var c2: Int = 0,
-    var databit: Int = 0
+class Sprite(
+    var x: Int,
+    var y: Int,
+    var img: Int,
+    var c0: Int,
+    var c1: Int,
+    var c2: Int,
+    var databit: Int
 )
