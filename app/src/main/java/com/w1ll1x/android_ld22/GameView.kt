@@ -1,66 +1,105 @@
 package com.w1ll1x.android_ld22
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.util.AttributeSet
-import android.view.View
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.util.Log
+import com.w1ll1x.android_ld22.gfx.Screen
+import com.w1ll1x.android_ld22.gfx.SpriteSheet
 
-/**
- * Custom View that displays the first 8x8 pixels (letter F) of the sprite sheet.
- * Uses pre-allocated objects to avoid GC during onDraw.
- */
-class GameView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyle: Int = 0
-) : View(context, attrs, defStyle) {
+class GameView(context: Context, attrs: AttributeSet? = null) :
+    SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
+
+    private var thread: Thread? = null
+    @Volatile var running = false
+
     companion object {
-        private const val TILE_SIZE_PX = 1 * 8
-        private const val SCALE = 40  // adjust visible scale
+        const val HEIGHT = 120
+        const val WIDTH = 160
+        const val SCALE = 3
+        private const val TICKS_PER_SECOND = 60.0
+        private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
-    // Load without scaling: place icons_empty.png in drawable-nodpi/
-    private val spriteSheet: Bitmap = BitmapFactory.decodeResource(
-        resources, R.drawable.icons_empty
-    )
+    private val bufferBitmap: Bitmap =
+        Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.RGB_565)
+    private val pixels = IntArray(WIDTH * HEIGHT)
+    private var tickCount = 0
+    private lateinit var screen: Screen
 
-    // Crop original 8x8 region (no density scaling applied)
-    private val tile8x8: Bitmap = Bitmap.createBitmap(
-        spriteSheet,
-        0, 0,
-        TILE_SIZE_PX, TILE_SIZE_PX
-    )
+    init { holder.addCallback(this) }
 
-    // Pre-scale once in memory
-    private val scaledTile: Bitmap = Bitmap.createScaledBitmap(
-        tile8x8,
-        TILE_SIZE_PX * SCALE,
-        TILE_SIZE_PX * SCALE,
-        false
-    )
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        // inicializa Screen con desplazamiento en tick()
+        val icons = BitmapFactory.decodeResource(resources, R.drawable.icons_empty)
+        screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
-    // Pre-allocate destination Rect
-    private val destRect = Rect()
+        running = true
+        thread = Thread(this).also { it.start() }
+    }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        // Fill background black
-        canvas.drawColor(0xFF000000.toInt())
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        running = false
+        thread?.join()
+    }
 
-        // Compute centered position
-        val left = (width - scaledTile.width) / 2
-        val top = (height - scaledTile.height) / 2
-        destRect.set(
-            left,
-            top,
-            left + scaledTile.width,
-            top + scaledTile.height
-        )
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}
 
-        // Draw the pre-scaled bitmap
-        canvas.drawBitmap(scaledTile, /* src */ null, destRect, /* paint */ null)
+    override fun run() {
+        var lastTime = System.nanoTime()
+        var unprocessed = 0.0
+        var frames = 0
+        var ticks = 0
+        var timer = System.currentTimeMillis()
+        var shouldRender: Boolean
+
+        while (running) {
+            val now = System.nanoTime()
+            unprocessed += (now - lastTime) / NS_PER_TICK
+            lastTime = now
+            shouldRender = false
+
+            while (unprocessed >= 1) {
+                ticks++
+                tickCount++
+                // mover scroll en tick
+                //screen.xScroll++
+                //screen.yScroll++
+                unprocessed -= 1
+                shouldRender = true
+            }
+            Thread.sleep(2)
+
+            if (shouldRender) {
+                frames++
+                render()
+            }
+            if (System.currentTimeMillis() - timer >= 1000) {
+                Log.i("GameView", "${ticks} ticks, ${frames} fps")
+                ticks = 0; frames = 0; timer += 1000
+            }
+        }
+    }
+
+    private fun render() {
+        // renderizado de tiles sobre pixels
+        screen.render(pixels, 0, WIDTH)
+        bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
+
+        val canvas: Canvas? = holder.lockCanvas()
+        canvas?.let {
+            it.drawColor(android.graphics.Color.BLACK)
+            val ww = WIDTH * SCALE
+            val hh = HEIGHT * SCALE
+            val xo = (width - ww) / 2
+            val yo = (height - hh) / 2
+            it.drawBitmap(bufferBitmap, null, Rect(xo, yo, xo + ww, yo + hh), null)
+            holder.unlockCanvasAndPost(it)
+        }
     }
 }
