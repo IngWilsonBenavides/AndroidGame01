@@ -1,6 +1,5 @@
 package com.w1ll1x.android_ld22.gfx
 
-import java.util.ArrayList
 
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     private val sprites = ArrayList<Sprite>()
@@ -55,12 +54,12 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
                 for (y in y0 until y1) {
                     var sp = ((y + yScroll) and 7) * sheet.width + ((x0 + xScroll) and 7)
+                    if ((bits and BIT_MIRROR_Y) > 0) {
+                        sp = ((yScroll - y) and 7) * sheet.width + ((x0 + xScroll) and 7)
+                    }
                     var tp = offs + x0 + y * row
 
-                    if ((bits and BIT_MIRROR_X) > 0)
-                        sp += 8
-                    else
-                        sp -= 1
+                    sp += (bits and BIT_MIRROR_X) * 9 - 1
 
                     for (x in x0 until x1) {
                         sp += spa
