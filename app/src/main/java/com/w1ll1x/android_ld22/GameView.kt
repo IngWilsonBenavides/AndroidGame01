@@ -17,13 +17,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     var running = false
 
     companion object {
-        const val HEIGHT = 240
-        const val WIDTH = HEIGHT * 16 / 9
+        const val HEIGHT = 120
+        const val WIDTH = 160
+        const val SCALE = 3
         private const val TICKS_PER_SECOND = 60.0
         private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
-    // Bitmap off‑screen y array de píxeles
+    // Bitmap off-screen y array de píxeles
     private val bufferBitmap: Bitmap =
         Bitmap.createBitmap(WIDTH, HEIGHT, Config.RGB_565)
     private val pixels = IntArray(WIDTH * HEIGHT)
@@ -51,14 +52,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         var frames = 0
         var ticks = 0
         var timer = System.currentTimeMillis()
+        var shouldRender: Boolean
 
         while (running) {
             val now = System.nanoTime()
             unprocessed += (now - lastTime) / NS_PER_TICK
             lastTime = now
-            var shouldRender = false
+            shouldRender = false
 
-            // Procesar ticks fijos
             while (unprocessed >= 1) {
                 ticks++
                 tick()
@@ -66,22 +67,19 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
                 shouldRender = true
             }
 
-            // Pausa corta para evitar CPU al 100%
             try {
                 Thread.sleep(2)
             } catch (e: InterruptedException) {
                 e.printStackTrace()
             }
 
-            // Renderizar solo si hubo tick
             if (shouldRender) {
                 frames++
                 render()
             }
 
-            // Cada segundo, logear ticks y fps
             if (System.currentTimeMillis() - timer >= 1000) {
-                Log.i("MiApp", "$ticks ticks, $frames fps")
+                Log.i("GameView", "$ticks ticks, $frames fps")
                 ticks = 0
                 frames = 0
                 timer += 1000
@@ -91,18 +89,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     private fun tick() {
         tickCount++
-        // lógica de actualización adicional aquí
     }
 
     private fun render() {
-        // actualizar array de píxeles igual que en el Java original
         for (i in pixels.indices) {
             pixels[i] = i + tickCount
         }
-        // volcar el array al Bitmap
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
 
-        // dibujar el Bitmap escalado en la pantalla
         val canvas: Canvas? = holder.lockCanvas()
         canvas?.let {
             it.drawBitmap(bufferBitmap, null, it.clipBounds, null)
