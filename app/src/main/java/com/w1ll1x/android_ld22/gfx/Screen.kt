@@ -26,7 +26,11 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             colors[i * 4 + 2] = 0xffff00
             colors[i * 4 + 3] = 0xffffff
 
-            databits[i] = 1  // Bit de espejo X activado por defecto
+            //databits[i] = 1  // Bit de espejo X activado por defecto
+            if (i % 2 == 0)
+                databits[i] += 1
+            if (i / MAP_WIDTH % 2 == 0)
+                databits[i] += 2
         }
     }
 
