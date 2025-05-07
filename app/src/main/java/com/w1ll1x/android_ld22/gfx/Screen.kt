@@ -1,6 +1,7 @@
 package com.w1ll1x.android_ld22.gfx
 import java.util.Random
 
+
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     private val sprites: List<Sprite> = ArrayList()
 
@@ -15,7 +16,10 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     init {
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = random.nextInt(512)
+            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
+            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
+            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
+            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
@@ -28,11 +32,8 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
             for (xt in (xScroll shr 3)..((xScroll + w) shr 3)) {
                 val xp = xt * 8 - xScroll
-
-                val tileIndex = (xt and MAP_WIDTH_MASK) + (yt and MAP_WIDTH_MASK) * MAP_WIDTH
-                val bits = databits[tileIndex] and 3
-
-                render(xp, yp, 0, colors[tileIndex], databits[tileIndex])
+                val ti = (xt and (MAP_WIDTH_MASK)) + (yt and (MAP_WIDTH_MASK)) * MAP_WIDTH
+                render(xp, yp, 0, colors[ti], databits[ti])
             }
         }
     }
@@ -51,8 +52,8 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
                 var xs = x
                 if (mirrorX) xs = 7 - x
-                val col = (colors shr (sheet.pixels[xs + ys * sheet.width] * 3)) and 511
-                pixels[x + xp + (y + yp) * w] = col
+                val col = (colors shr (sheet.pixels[xs + ys * sheet.width] * 8)) and 255
+                if (col < 255) pixels[x + xp + (y + yp) * w] = col
             }
         }
     }

@@ -16,7 +16,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
     private var thread: Thread? = null
-    @Volatile var running = false
+
+    @Volatile
+    var running = false
 
     companion object {
         const val HEIGHT = 120
@@ -32,9 +34,11 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     private var tickCount = 0
     private lateinit var screen: Screen
 
-    private val colors = IntArray(512)
+    private val colors = IntArray(256)
 
-    init { holder.addCallback(this) }
+    init {
+        holder.addCallback(this)
+    }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         init()
@@ -68,10 +72,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
             while (unprocessed >= 1) {
                 ticks++
-                tickCount++
-                // mover scroll en tick
-                //screen.xScroll++
-                //screen.yScroll++
+                tick()
                 unprocessed -= 1
                 shouldRender = true
             }
@@ -88,12 +89,18 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         }
     }
 
+    private fun tick() {
+        tickCount++
+        screen.xScroll++
+        //screen.yScroll++
+    }
+
     private fun init() {
         var pp = 0
-        for (r in 0..7) {
-            for (g in 0..7) {
-                for (b in 0..7) {
-                    colors[pp++] = (r * 255 / 7) shl 16 or ((g * 255 / 7) shl 8) or (b * 255 / 7)
+        for (r in 0..5) {
+            for (g in 0..5) {
+                for (b in 0..5) {
+                    colors[pp++] = (r * 255 / 5) shl 16 or ((g * 255 / 5) shl 8) or (b * 255 / 5)
                 }
             }
         }
