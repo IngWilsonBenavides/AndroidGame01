@@ -1,13 +1,15 @@
 package com.w1ll1x.android_ld22
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Bitmap
-import android.graphics.Bitmap.Config
 import android.graphics.Canvas
 import android.util.AttributeSet
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import com.w1ll1x.android_ld22.gfx.Screen
+import com.w1ll1x.android_ld22.gfx.SpriteSheet
 
 class GameView(context: Context, attrs: AttributeSet? = null) :
     SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
@@ -24,17 +26,21 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
-    // Bitmap off-screen y array de píxeles
     private val bufferBitmap: Bitmap =
-        Bitmap.createBitmap(WIDTH, HEIGHT, Config.RGB_565)
+        Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.RGB_565)
     private val pixels = IntArray(WIDTH * HEIGHT)
     private var tickCount = 0
+    private lateinit var screen: Screen
 
     init {
         holder.addCallback(this)
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
+        // Inicializar screen al arrancar
+        val icons = BitmapFactory.decodeResource(resources, R.drawable.icons)
+        screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
+
         running = true
         thread = Thread(this).also { it.start() }
     }
@@ -66,38 +72,24 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
                 unprocessed -= 1
                 shouldRender = true
             }
-
-            try {
-                Thread.sleep(2)
-            } catch (e: InterruptedException) {
-                e.printStackTrace()
-            }
-
+            Thread.sleep(2)
             if (shouldRender) {
                 frames++
                 render()
             }
-
             if (System.currentTimeMillis() - timer >= 1000) {
                 Log.i("GameView", "$ticks ticks, $frames fps")
-                ticks = 0
-                frames = 0
-                timer += 1000
+                ticks = 0; frames = 0; timer += 1000
             }
         }
     }
 
-    private fun tick() {
-        tickCount++
-    }
+    private fun tick() { tickCount++ }
 
     private fun render() {
-        for (i in pixels.indices) {
-            pixels[i] = i + tickCount
-        }
+        screen.render(pixels, 0, WIDTH)
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
-
-        val canvas: Canvas? = holder.lockCanvas()
+        val canvas = holder.lockCanvas()
         canvas?.let {
             it.drawBitmap(bufferBitmap, null, it.clipBounds, null)
             holder.unlockCanvasAndPost(it)
