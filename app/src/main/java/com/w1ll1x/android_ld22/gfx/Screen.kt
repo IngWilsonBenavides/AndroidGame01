@@ -1,4 +1,5 @@
 package com.w1ll1x.android_ld22.gfx
+
 import java.util.Random
 
 
@@ -24,6 +25,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
         }
+        Font().draw("testing the 0123456789", this, 0, 0)
     }
 
     fun render() {
@@ -33,7 +35,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             for (xt in (xScroll shr 3)..((xScroll + w) shr 3)) {
                 val xp = xt * 8 - xScroll
                 val ti = (xt and (MAP_WIDTH_MASK)) + (yt and (MAP_WIDTH_MASK)) * MAP_WIDTH
-                render(xp, yp, 0, colors[ti], databits[ti])
+                render(xp, yp, tiles[ti], colors[ti], databits[ti]);
             }
         }
     }
@@ -56,6 +58,13 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
                 if (col < 255) pixels[x + xp + (y + yp) * w] = col
             }
         }
+    }
+
+    fun setTile(x: Int, y: Int, tile: Int, color: Int, bits: Int) {
+        val tp = (x and MAP_WIDTH_MASK) + (y and MAP_WIDTH_MASK) * MAP_WIDTH
+        tiles[tp] = tile
+        colors[tp] = color
+        databits[tp] = bits
     }
 
     companion object {
