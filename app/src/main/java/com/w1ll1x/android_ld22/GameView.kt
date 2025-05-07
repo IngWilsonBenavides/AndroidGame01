@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.util.Log
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
 
@@ -33,7 +35,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     init { holder.addCallback(this) }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        // inicializa Screen con el sprite sheet cargado
+        // inicializa Screen con desplazamiento en tick()
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
@@ -51,7 +53,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     override fun run() {
         var lastTime = System.nanoTime()
         var unprocessed = 0.0
-        var frames = 0; var ticks = 0
+        var frames = 0
+        var ticks = 0
         var timer = System.currentTimeMillis()
         var shouldRender: Boolean
 
@@ -64,6 +67,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
             while (unprocessed >= 1) {
                 ticks++
                 tickCount++
+                // mover scroll en tick
+                screen.xScroll++
+                screen.yScroll++
                 unprocessed -= 1
                 shouldRender = true
             }
@@ -74,25 +80,25 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
                 render()
             }
             if (System.currentTimeMillis() - timer >= 1000) {
-                android.util.Log.i("GameView", "${ticks} ticks, ${frames} fps")
+                Log.i("GameView", "${ticks} ticks, ${frames} fps")
                 ticks = 0; frames = 0; timer += 1000
             }
         }
     }
 
     private fun render() {
-        // actualizar píxeles con la lógica de Screen
+        // renderizado de tiles sobre pixels
         screen.render(pixels, 0, WIDTH)
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
 
         val canvas: Canvas? = holder.lockCanvas()
         canvas?.let {
-            // limpiar fondo
             it.drawColor(android.graphics.Color.BLACK)
-            // centrar la imagen escalada
-            val ww = WIDTH * SCALE; val hh = HEIGHT * SCALE
-            val xo = (width - ww) / 2; val yo = (height - hh) / 2
-            it.drawBitmap(bufferBitmap, null, android.graphics.Rect(xo, yo, xo + ww, yo + hh), null)
+            val ww = WIDTH * SCALE
+            val hh = HEIGHT * SCALE
+            val xo = (width - ww) / 2
+            val yo = (height - hh) / 2
+            it.drawBitmap(bufferBitmap, null, Rect(xo, yo, xo + ww, yo + hh), null)
             holder.unlockCanvasAndPost(it)
         }
     }

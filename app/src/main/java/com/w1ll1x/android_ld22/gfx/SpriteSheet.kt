@@ -7,7 +7,7 @@ class SpriteSheet(image: Bitmap) {
     val height: Int = image.height
     val pixels: IntArray = IntArray(width * height).also { buf ->
         image.getPixels(buf, 0, width, 0, 0, width, height)
-        // aplicar máscara &64 a cada píxel
-        for (i in buf.indices) buf[i] = (buf[i] and 0xff) and 64
+        // cada valor 0..255 -> /64 (0..3)
+        for (i in buf.indices) buf[i] = (buf[i] and 0xff) / 64
     }
 }
