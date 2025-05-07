@@ -1,14 +1,14 @@
 package com.w1ll1x.android_ld22
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.util.AttributeSet
+import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.util.Log
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
 
@@ -32,10 +32,12 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     private var tickCount = 0
     private lateinit var screen: Screen
 
+    private val colors = IntArray(512)
+
     init { holder.addCallback(this) }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        // inicializa Screen con desplazamiento en tick()
+        init()
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
@@ -86,9 +88,25 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         }
     }
 
+    private fun init() {
+        var pp = 0
+        for (r in 0..7) {
+            for (g in 0..7) {
+                for (b in 0..7) {
+                    colors[pp++] = (r * 255 / 7) shl 16 or ((g * 255 / 7) shl 8) or (b * 255 / 7)
+                }
+            }
+        }
+    }
+
     private fun render() {
         // renderizado de tiles sobre pixels
-        screen.render(pixels, 0, WIDTH)
+        screen.render()
+        for (y in 0 until screen.h) {
+            for (x in 0 until screen.w) {
+                pixels[x + y * WIDTH] = colors[screen.pixels.get(x + y * screen.w)]
+            }
+        }
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
 
         val canvas: Canvas? = holder.lockCanvas()
