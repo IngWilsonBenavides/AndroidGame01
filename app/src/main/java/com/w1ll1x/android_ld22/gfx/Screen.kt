@@ -25,7 +25,6 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             colors[i * 4 + 2] = 0xffff00
             colors[i * 4 + 3] = 0xffffff
 
-            //databits[i] = 1  // Bit de espejo X activado por defecto
             if (i % 2 == 0)
                 databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0)
@@ -35,36 +34,30 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
     fun render(pixels: IntArray, offs: Int, row: Int) {
         for (yt in yScroll shr 3 until ((yScroll + h) shr 3) + 1) {
-            var y0 = yt * 8 - yScroll
-            var y1 = y0 + 8
-            if (y0 < 0) y0 = 0
-            if (y1 > h) y1 = h
+            var yp: Int = yt * 8 - yScroll
 
             for (xt in xScroll shr 3 until ((xScroll + w) shr 3) + 1) {
-                var x0 = xt * 8 - xScroll
-                var x1 = x0 + 8
-                if (x0 < 0) x0 = 0
-                if (x1 > w) x1 = w
+                var xp: Int = xt * 8 - xScroll
 
                 val tileIndex = (xt and MAP_WIDTH_MASK) + (yt and MAP_WIDTH_MASK) * MAP_WIDTH
                 val bits = databits[tileIndex] and 3
 
-                var spa = 1
-                if ((bits and BIT_MIRROR_X) > 0) spa = -1
+                var mirrorX: Boolean = (bits and BIT_MIRROR_X) > 0
+                val mirrorY = (bits and BIT_MIRROR_Y) > 0
 
-                for (y in y0 until y1) {
-                    var sp = ((y + yScroll) and 7) * sheet.width + ((x0 + xScroll) and 7)
-                    if ((bits and BIT_MIRROR_Y) > 0) {
-                        sp = ((yScroll - y) and 7) * sheet.width + ((x0 + xScroll) and 7)
-                    }
-                    var tp = offs + x0 + y * row
+                for (y in 0..7) {
+                    var ys = y
+                    if (mirrorY) ys = 7 - y
+                    if (y + yp < 0) continue
+                    if (y + yp >= h) continue
 
-                    sp += (bits and BIT_MIRROR_X) * 9 - 1
-
-                    for (x in x0 until x1) {
-                        sp += spa
-                        val col = tileIndex * 4 + sheet.pixels[sp]
-                        pixels[tp++] = colors[col]
+                    for (x in 0..7) {
+                        if (x + xp < 0) continue
+                        if (x + xp >= w) continue
+                        var xs = x
+                        if (mirrorX) xs = 7 - x
+                        val col = tileIndex * 4 + sheet.pixels[xs + ys * sheet.width]
+                        pixels[x + xp + (y + yp) * row + offs] = colors[col]
                     }
                 }
             }

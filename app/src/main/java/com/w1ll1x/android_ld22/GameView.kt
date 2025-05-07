@@ -36,7 +36,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         // inicializa Screen con desplazamiento en tick()
-        val icons = BitmapFactory.decodeResource(resources, R.drawable.icons_empty)
+        val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
         running = true
