@@ -13,7 +13,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
     init {
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = 4
+            colors[i] = i and 511
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
