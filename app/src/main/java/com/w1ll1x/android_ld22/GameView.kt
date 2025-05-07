@@ -15,13 +15,13 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     @Volatile
     var running = false
 
-    // Tamaño lógico
     companion object {
+        // Lógica: 240×(16/9)
         const val HEIGHT = 240
         const val WIDTH = HEIGHT * 16 / 9
     }
 
-    // Imagen donde pintamos píxel a píxel
+    // Bitmap off‑screen donde pintas píxel a píxel
     private val bufferBitmap: Bitmap =
         Bitmap.createBitmap(WIDTH, HEIGHT, Config.RGB_565)
 
@@ -41,8 +41,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     override fun surfaceChanged(
         holder: SurfaceHolder, format: Int, w: Int, h: Int
-    ) { /* no‑op */
-    }
+    ) { /* no‑op */ }
 
     override fun run() {
         while (running) {
@@ -52,13 +51,13 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     }
 
     private fun tick() {
-        // lógica de actualización aquí
+        // tu lógica de actualización
     }
 
     private fun render() {
         val canvas: Canvas? = holder.lockCanvas()
         canvas?.let {
-            // estira el bitmap lógico al tamaño real de la vista
+            // dibuja el bitmap lógico estirado al tamaño de View (ya escalado en Activity)
             it.drawBitmap(bufferBitmap, null, it.clipBounds, null)
             holder.unlockCanvasAndPost(it)
         }
