@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.util.AttributeSet
-import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.w1ll1x.android_ld22.gfx.Screen
@@ -15,8 +14,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
     private var thread: Thread? = null
-    @Volatile
-    var running = false
+    @Volatile var running = false
 
     companion object {
         const val HEIGHT = 120
@@ -32,12 +30,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     private var tickCount = 0
     private lateinit var screen: Screen
 
-    init {
-        holder.addCallback(this)
-    }
+    init { holder.addCallback(this) }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        // Inicializar screen al arrancar
+        // inicializa Screen con el sprite sheet cargado
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
@@ -55,8 +51,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     override fun run() {
         var lastTime = System.nanoTime()
         var unprocessed = 0.0
-        var frames = 0
-        var ticks = 0
+        var frames = 0; var ticks = 0
         var timer = System.currentTimeMillis()
         var shouldRender: Boolean
 
@@ -68,30 +63,36 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
             while (unprocessed >= 1) {
                 ticks++
-                tick()
+                tickCount++
                 unprocessed -= 1
                 shouldRender = true
             }
             Thread.sleep(2)
+
             if (shouldRender) {
                 frames++
                 render()
             }
             if (System.currentTimeMillis() - timer >= 1000) {
-                Log.i("GameView", "$ticks ticks, $frames fps")
+                android.util.Log.i("GameView", "${ticks} ticks, ${frames} fps")
                 ticks = 0; frames = 0; timer += 1000
             }
         }
     }
 
-    private fun tick() { tickCount++ }
-
     private fun render() {
+        // actualizar píxeles con la lógica de Screen
         screen.render(pixels, 0, WIDTH)
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
-        val canvas = holder.lockCanvas()
+
+        val canvas: Canvas? = holder.lockCanvas()
         canvas?.let {
-            it.drawBitmap(bufferBitmap, null, it.clipBounds, null)
+            // limpiar fondo
+            it.drawColor(android.graphics.Color.BLACK)
+            // centrar la imagen escalada
+            val ww = WIDTH * SCALE; val hh = HEIGHT * SCALE
+            val xo = (width - ww) / 2; val yo = (height - hh) / 2
+            it.drawBitmap(bufferBitmap, null, android.graphics.Rect(xo, yo, xo + ww, yo + hh), null)
             holder.unlockCanvasAndPost(it)
         }
     }
