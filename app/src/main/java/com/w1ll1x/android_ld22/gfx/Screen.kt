@@ -1,4 +1,5 @@
 package com.w1ll1x.android_ld22.gfx
+import java.util.Random
 
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     private val sprites: List<Sprite> = ArrayList()
@@ -12,8 +13,9 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     var pixels: IntArray = IntArray(w * h)
 
     init {
+        val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = i and 511
+            colors[i] = random.nextInt(512)
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
@@ -49,7 +51,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
                 var xs = x
                 if (mirrorX) xs = 7 - x
-                val col = (colors shr (sheet.pixels[xs + ys * sheet.width] * 9)) and 511
+                val col = (colors shr (sheet.pixels[xs + ys * sheet.width] * 3)) and 511
                 pixels[x + xp + (y + yp) * w] = col
             }
         }
