@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Bitmap.Config
 import android.graphics.Canvas
 import android.util.AttributeSet
+import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 
@@ -16,14 +17,15 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     var running = false
 
     companion object {
-        // Lógica: 240×(16/9)
         const val HEIGHT = 240
         const val WIDTH = HEIGHT * 16 / 9
     }
 
-    // Bitmap off‑screen donde pintas píxel a píxel
+    // Bitmap off‑screen y array de píxeles
     private val bufferBitmap: Bitmap =
         Bitmap.createBitmap(WIDTH, HEIGHT, Config.RGB_565)
+    private val pixels = IntArray(WIDTH * HEIGHT)
+    private var tickCount = 0
 
     init {
         holder.addCallback(this)
@@ -39,9 +41,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         thread?.join()
     }
 
-    override fun surfaceChanged(
-        holder: SurfaceHolder, format: Int, w: Int, h: Int
-    ) { /* no‑op */ }
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) { }
 
     override fun run() {
         while (running) {
@@ -51,13 +51,21 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     }
 
     private fun tick() {
-        // tu lógica de actualización
+        tickCount++
+        // aquí podrías añadir más lógica de actualización
     }
 
     private fun render() {
+        // actualizar array de píxeles igual que en el Java original
+        for (i in pixels.indices) {
+            pixels[i] = i + tickCount
+        }
+        // volcar el array al Bitmap
+        bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
+
+        // dibujar el Bitmap escalado en la pantalla
         val canvas: Canvas? = holder.lockCanvas()
         canvas?.let {
-            // dibuja el bitmap lógico estirado al tamaño de View (ya escalado en Activity)
             it.drawBitmap(bufferBitmap, null, it.clipBounds, null)
             holder.unlockCanvasAndPost(it)
         }
