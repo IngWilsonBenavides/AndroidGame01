@@ -19,6 +19,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     companion object {
         const val HEIGHT = 240
         const val WIDTH = HEIGHT * 16 / 9
+        private const val TICKS_PER_SECOND = 60.0
+        private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
     // Bitmap off‑screen y array de píxeles
@@ -41,18 +43,41 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         thread?.join()
     }
 
-    override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) { }
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}
 
     override fun run() {
+        var lastTime = System.nanoTime()
+        var unprocessed = 0.0
+        var frames = 0
+        var timer = System.currentTimeMillis()
+
         while (running) {
-            tick()
+            val now = System.nanoTime()
+            unprocessed += (now - lastTime) / NS_PER_TICK
+            lastTime = now
+
+            // Procesar ticks fijos
+            while (unprocessed >= 1) {
+                tick()
+                unprocessed -= 1
+            }
+
+            // Renderizar cada frame
             render()
+            frames++
+
+            // Cada segundo, loguear fps y resetear contador
+            if (System.currentTimeMillis() - timer >= 1000) {
+                Log.i("MiApp", "\$frames fps")
+                frames = 0
+                timer += 1000
+            }
         }
     }
 
     private fun tick() {
         tickCount++
-        // aquí podrías añadir más lógica de actualización
+        // lógica de actualización adicional aquí
     }
 
     private fun render() {
