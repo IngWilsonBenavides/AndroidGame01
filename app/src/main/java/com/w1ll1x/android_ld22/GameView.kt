@@ -103,7 +103,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
         for (r in 0..5) {
             for (g in 0..5) {
                 for (b in 0..5) {
-                    colors[pp++] = (r * 255 / 5) shl 16 or ((g * 255 / 5) shl 8) or (b * 255 / 5)
+                    var rr = (r * 255 / 5)
+                    var gg = (g * 255 / 5)
+                    var bb = (b * 255 / 5)
+                    val mid = (rr * 30 + gg * 59 + bb * 11) / 100
+                    rr = (rr + mid) / 2
+                    gg = (gg + mid) / 2
+                    bb = (bb + mid) / 2
+                    colors[pp++] = rr shl 16 or (gg shl 8) or bb
                 }
             }
         }
@@ -112,10 +119,15 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     private fun render() {
         // renderizado de tiles sobre pixels
         screen.render()
-        screen.render(0, 0, 0 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
-        screen.render(8, 0, 1 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
-        screen.render(0, 8, 0 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
-        screen.render(8, 8, 1 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
+
+        run {
+            val xo = WIDTH / 2 - 8
+            val yo = HEIGHT / 2 - 8
+            screen.render(xo + 0, yo + 0, 0 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
+            screen.render(xo + 8, yo + 0, 1 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
+            screen.render(xo + 0, yo + 8, 0 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
+            screen.render(xo + 8, yo + 8, 1 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
+        }
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
                 pixels[x + y * WIDTH] = colors[screen.pixels.get(x + y * screen.w)]

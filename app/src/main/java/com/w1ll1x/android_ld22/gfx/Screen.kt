@@ -18,11 +18,14 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     init {
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = Color.get(0, 321, 40, 50)
-            tiles[i] = random.nextInt(10) / 9 * 32
-
-            if (tiles[i] != 0) {
-                colors[i] = Color.get(0, 321, 40, 432)
+            colors[i] = Color.get(0, 40, 50, 40)
+            tiles[i] = 0
+            if (random.nextInt(10) == 9) {
+                tiles[i] = 32
+                colors[i] = Color.get(0, 40, 222, 333)
+            } else if (random.nextInt(10) == 9) {
+                tiles[i] = 33
+                colors[i] = Color.get(0, 40, 222, 333)
             }
         }
         Font().draw("Testing the 0341879123", this, 0, 0)
