@@ -17,15 +17,15 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     init {
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
-            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
-            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
-            colors[i] = (colors[i] shl 8) + random.nextInt(6 * 6 * 6)
+            colors[i] = (colors[i] shl 8) + 5 * 6
+            colors[i] = (colors[i] shl 8) + 5 * 6
+            colors[i] = (colors[i] shl 8) + 5 * 6
+            colors[i] = (colors[i] shl 8) + 5 * 6
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
         }
-        Font().draw("testing the 0123456789", this, 0, 0)
+        Font().draw("Testing the 0341879123", this, 0, 0)
     }
 
     fun render() {
@@ -38,11 +38,19 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
                 render(xp, yp, tiles[ti], colors[ti], databits[ti]);
             }
         }
+        for (i in sprites.indices) {
+            val s = sprites[i]
+            render(s.x, s.y, s.img, s.col, s.bits)
+        }
     }
 
     private fun render(xp: Int, yp: Int, tile: Int, colors: Int, bits: Int) {
         val mirrorX = (bits and BIT_MIRROR_X) > 0
         val mirrorY = (bits and BIT_MIRROR_Y) > 0
+
+        val xTile = tile % 32
+        val yTile = tile / 32
+        val toffs = xTile * 8 + yTile * 8 * sheet.width
 
         for (y in 0..7) {
             var ys = y
@@ -54,7 +62,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
 
                 var xs = x
                 if (mirrorX) xs = 7 - x
-                val col = (colors shr (sheet.pixels[xs + ys * sheet.width] * 8)) and 255
+                val col = (colors shr (sheet.pixels[xs + ys * sheet.width + toffs] * 8)) and 255
                 if (col < 255) pixels[x + xp + (y + yp) * w] = col
             }
         }

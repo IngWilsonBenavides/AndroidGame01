@@ -91,7 +91,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     private fun tick() {
         tickCount++
-        screen.xScroll++
+        //screen.xScroll++
         //screen.yScroll++
     }
 

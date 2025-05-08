@@ -4,11 +4,12 @@ import java.util.Locale
 
 class Font {
     fun draw(msg: String, screen: Screen, x: Int, y: Int) {
-        var upperMsg = msg.uppercase(Locale.getDefault())
-        for (i in 0 until upperMsg.length) {
-            val ix = chars.indexOf(upperMsg[i])
+        var msg = msg
+        msg = msg.uppercase(Locale.getDefault())
+        for (i in 0 until msg.length) {
+            val ix = chars.indexOf(msg[i])
             if (ix >= 0) {
-                screen.setTile(x + i, y, ix + 29 * 32, 5, 0)
+                screen.setTile(x + i, y, ix + 30 * 32, (5 + 5 * 6 + 5 * 36) * 256 * 256 * 256, 0)
             }
         }
     }
