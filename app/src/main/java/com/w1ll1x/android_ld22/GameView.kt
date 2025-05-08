@@ -23,7 +23,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     companion object {
         const val HEIGHT = 120
-        const val WIDTH = 160
+        const val WIDTH = HEIGHT + HEIGHT
         const val SCALE = 5
         private const val TICKS_PER_SECOND = 60.0
         private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
@@ -92,8 +92,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
 
     private fun tick() {
         tickCount++
-        //screen.xScroll++
-        //screen.yScroll++
+        if (InputState.up) screen.yScroll--
+        if (InputState.down) screen.yScroll++
+        if (InputState.left) screen.xScroll--
+        if (InputState.right) screen.xScroll++
     }
 
     private fun init() {

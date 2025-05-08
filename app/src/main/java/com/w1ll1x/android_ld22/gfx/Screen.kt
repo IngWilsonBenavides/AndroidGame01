@@ -7,9 +7,9 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     //private val sprites: List<Sprite> = ArrayList()
     private val sprites = mutableListOf<Sprite>()
 
-    var tiles: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
-    var colors: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
-    var databits: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
+    private var tiles: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
+    private var colors: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
+    private var databits: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
     var xScroll: Int = 0
     var yScroll: Int = 0
 
@@ -21,8 +21,9 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             colors[i] = Color.get(0, 321, 40, 50)
             tiles[i] = random.nextInt(10) / 9 * 32
 
-            if (i % 2 == 0) databits[i] += 1
-            if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
+            if (tiles[i] != 0) {
+                colors[i] = Color.get(0, 321, 40, 432)
+            }
         }
         Font().draw("Testing the 0341879123", this, 0, 0)
     }
@@ -34,7 +35,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             for (xt in (xScroll shr 3)..((xScroll + w) shr 3)) {
                 val xp = xt * 8 - xScroll
                 val ti = (xt and (MAP_WIDTH_MASK)) + (yt and (MAP_WIDTH_MASK)) * MAP_WIDTH
-                render(xp, yp, tiles[ti], colors[ti], databits[ti]);
+                render(xp, yp, tiles[ti], colors[ti], databits[ti])
             }
         }
         for (i in sprites.indices) {

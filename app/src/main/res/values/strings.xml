@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">android_ld22</string>
+    <string name="up_arrow_button_str">up arrow button</string>
+    <string name="down_arrow_button_str">down arrow button</string>
+    <string name="left_arrow_button_str">left arrow button</string>
+    <string name="right_arrow_button_str">right arrow button</string>
 </resources>

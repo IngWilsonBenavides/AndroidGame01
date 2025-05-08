@@ -1,0 +1,9 @@
+<resources>
+    <dimen name="size_icon_small">40dp</dimen>
+    <dimen name="size_icon_medium">48dp</dimen>
+    <dimen name="size_icon_large">64dp</dimen>
+
+    <fraction name="btn_opacity_low">0.25</fraction>
+    <fraction name="btn_opacity_medium">0.5</fraction>
+    <fraction name="btn_opacity_high">1</fraction>
+</resources>
