@@ -9,6 +9,7 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
 
@@ -109,6 +110,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) :
     private fun render() {
         // renderizado de tiles sobre pixels
         screen.render()
+        screen.render(0, 0, 0 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
+        screen.render(8, 0, 1 + 14 * 32, Color.get(-1, 555, 555, 555), 0)
+        screen.render(0, 8, 0 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
+        screen.render(8, 8, 1 + 15 * 32, Color.get(-1, 555, 555, 555), 0)
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
                 pixels[x + y * WIDTH] = colors[screen.pixels.get(x + y * screen.w)]

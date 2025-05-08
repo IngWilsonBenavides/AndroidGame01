@@ -4,7 +4,8 @@ import java.util.Random
 
 
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
-    private val sprites: List<Sprite> = ArrayList()
+    //private val sprites: List<Sprite> = ArrayList()
+    private val sprites = mutableListOf<Sprite>()
 
     var tiles: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
     var colors: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
@@ -17,10 +18,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     init {
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = (colors[i] shl 8) + 5 * 6
-            colors[i] = (colors[i] shl 8) + 5 * 6
-            colors[i] = (colors[i] shl 8) + 5 * 6
-            colors[i] = (colors[i] shl 8) + 5 * 6
+            colors[i] = Color.get(50, 50, 50, 50)
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
@@ -42,9 +40,10 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
             val s = sprites[i]
             render(s.x, s.y, s.img, s.col, s.bits)
         }
+        sprites.clear()
     }
 
-    private fun render(xp: Int, yp: Int, tile: Int, colors: Int, bits: Int) {
+    fun render(xp: Int, yp: Int, tile: Int, colors: Int, bits: Int) {
         val mirrorX = (bits and BIT_MIRROR_X) > 0
         val mirrorY = (bits and BIT_MIRROR_Y) > 0
 
