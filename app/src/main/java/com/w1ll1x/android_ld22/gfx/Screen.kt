@@ -18,7 +18,8 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     init {
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
-            colors[i] = Color.get(50, 50, 50, 50)
+            colors[i] = Color.get(0, 321, 40, 50)
+            tiles[i] = random.nextInt(10) / 9 * 32
 
             if (i % 2 == 0) databits[i] += 1
             if (i / MAP_WIDTH % 2 == 0) databits[i] += 2
