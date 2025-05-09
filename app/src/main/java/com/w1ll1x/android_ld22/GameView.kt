@@ -18,6 +18,7 @@ import com.w1ll1x.android_ld22.gfx.SpriteSheet
 class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
     private var thread: Thread? = null
+    private var hasFocus = true
 
     @Volatile
     var running = false
@@ -26,7 +27,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         const val HEIGHT = 120
         const val WIDTH = HEIGHT + HEIGHT
         const val SCALE = 5
-        private const val TICKS_PER_SECOND = 60.0
+        private const val TICKS_PER_SECOND = 60
         private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
@@ -41,6 +42,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     init {
         holder.addCallback(this)
+        isFocusable = true
+        isFocusableInTouchMode = true
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
@@ -58,7 +61,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}
-
+    
     override fun run() {
         var lastTime = System.nanoTime()
         var unprocessed = 0.0
@@ -86,7 +89,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
                 render()
             }
             if (System.currentTimeMillis() - timer >= 1000) {
-                Log.i("GameView", "${ticks} ticks, ${frames} fps")
+                Log.i("GameView", "$ticks ticks, $frames fps")
                 ticks = 0; frames = 0; timer += 1000
             }
         }
@@ -168,9 +171,13 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, 220, 532), flip2)
         }
         Font.draw("Testing the 0341879123", screen, 0, 0, Color.get(-1, 555, 555, 555))
+        if (!this.hasFocus) {
+            val msg = "Click to Focus!"
+            Font.draw("Click to Focus!", screen, (WIDTH - msg.length * 8) / 2, (HEIGHT - 8) / 2, Color.get(-1, 555, 555, 555))
+        }
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
-                pixels[x + y * WIDTH] = colors[screen.pixels.get(x + y * screen.w)]
+                pixels[x + y * WIDTH] = colors[screen.pixels[x + y * screen.w]]
             }
         }
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
@@ -185,5 +192,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             it.drawBitmap(bufferBitmap, null, Rect(xo, yo, xo + ww, yo + hh), null)
             holder.unlockCanvasAndPost(it)
         }
+    }
+
+    fun onFocusChange(gameView: GameView, hasFocus: Boolean) {
+        this.hasFocus = hasFocus
+        Log.i("GameView", "Focus change in GameView: $hasFocus")
     }
 }
