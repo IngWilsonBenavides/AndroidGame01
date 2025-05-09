@@ -24,7 +24,7 @@ class Level(var w: Int, var h: Int) {
         }
     }
 
-    fun render(screen: Screen, xScroll: Int, yScroll: Int) {
+    fun renderBackground(screen: Screen, xScroll: Int, yScroll: Int) {
         val xo = xScroll shr 4
         val yo = yScroll shr 4
         val w = (screen.w + 15) shr 4
@@ -34,6 +34,14 @@ class Level(var w: Int, var h: Int) {
             for (x in xo..(w + xo)) {
                 getTile(x, y)?.render(screen, this, x, y)
             }
+        }
+        screen.setOffset(0, 0)
+    }
+
+    fun renderSprites(screen: Screen, xScroll: Int, yScroll: Int) {
+        screen.setOffset(xScroll, yScroll)
+        for (i in entities.indices) {
+            entities[i].render(screen)
         }
         screen.setOffset(0, 0)
     }

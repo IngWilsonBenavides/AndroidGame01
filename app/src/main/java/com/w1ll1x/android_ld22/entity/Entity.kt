@@ -9,7 +9,7 @@ open class Entity {
     var removed: Boolean = false
     lateinit var level: Level
 
-    fun render(screen: Screen?) {
+    open fun render(screen: Screen) {
     }
 
     fun remove() {
