@@ -39,6 +39,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     private val colors1 = IntArray(256)
     private val colors2 = IntArray(256)
+    private var tickCount = 0
 
     init {
         holder.addCallback(this)
@@ -96,6 +97,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     }
 
     private fun tick() {
+        tickCount++
         var walked = false
         if (InputState.up) {
             dir = 1
@@ -123,9 +125,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         for (r in 0..5) {
             for (g in 0..5) {
                 for (b in 0..5) {
-                    var rr = (r * 255 / 5)
-                    var gg = (g * 255 / 5)
-                    var bb = (b * 255 / 5)
+                    val rr = (r * 255 / 5)
+                    val gg = (g * 255 / 5)
+                    val bb = (b * 255 / 5)
                     val mid = (rr * 30 + gg * 59 + bb * 11) / 100
                     val r1 = ((rr + mid) / 2) * 200 / 255 + 10
                     val g1 = ((gg + mid) / 2) * 200 / 255 + 10
@@ -189,7 +191,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             screen.render(xx + w * 8, yy - 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 1)
             screen.render(xx - 8, yy + 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 2)
             screen.render(xx + w * 8, yy + 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 3)
-            Font.draw("Click to Focus!", screen, xx, yy, Color.get(5, 555, 555, 555))
+
             for (x in 0 until w) {
                 screen.render(xx + x * 8, yy - 8, 1 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
                 screen.render(xx + x * 8, yy + 8, 1 + 13 * 32, Color.get(-1, 1, 5, 445), 2)
@@ -197,6 +199,12 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             for (y in 0 until h) {
                 screen.render(xx - 8, yy + y * 8, 2 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
                 screen.render(xx + w * 8, yy + y * 8, 2 + 13 * 32, Color.get(-1, 1, 5, 445), 1)
+            }
+
+            if ((tickCount / 20) % 2 == 0) {
+                Font.draw(msg, screen, xx, yy, Color.get(5, 333, 333, 333))
+            } else {
+                Font.draw(msg, screen, xx, yy, Color.get(5, 555, 555, 555))
             }
         }
         for (y in 0 until screen.h) {
