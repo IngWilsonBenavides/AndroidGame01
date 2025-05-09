@@ -1,11 +1,24 @@
 package com.w1ll1x.android_ld22.entity
 
+import InputHandler
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Screen
 
 
+class Player(private val input: InputHandler) : Mob() {
 
-class Player : Mob() {
+    //private lateinit var input: InputHandler
+    override fun tick() {
+        var xa = 0
+        var ya = 0
+
+        if (input.up) ya--
+        if (input.down) ya++
+        if (input.left) xa--
+        if (input.right) xa++
+        move(xa, ya)
+    }
+
     override fun render(screen: Screen) {
         var xt = 0
         val yt = 14

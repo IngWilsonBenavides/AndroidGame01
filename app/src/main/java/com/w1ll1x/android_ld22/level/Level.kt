@@ -3,18 +3,28 @@ package com.w1ll1x.android_ld22.level
 import com.w1ll1x.android_ld22.entity.Entity
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.level.tile.Tile
+import java.util.Collections
 import java.util.Random
 
 
 class Level(var w: Int, var h: Int) {
     var tiles: ByteArray = ByteArray(w * h)
     var data: ByteArray = ByteArray(w * h)
+    lateinit var entitiesInTiles: Array<MutableList<Entity>>
 
     var grassColor: Int = 141
 
     var entities = mutableListOf<Entity>()
+    private val spriteSorter: Comparator<Entity> = object : Comparator<Entity> {
+        override fun compare(e0: Entity, e1: Entity): Int {
+            if (e1.y < e0.y) return +1
+            if (e1.y > e0.y) return -1
+            return 0
+        }
+    }
 
     init {
+        entitiesInTiles = Array(w * h) { mutableListOf() }
         val random: Random = Random()
         for (i in 0 until w * h) {
             tiles[i] = Tile.grass.id
@@ -39,11 +49,28 @@ class Level(var w: Int, var h: Int) {
     }
 
     fun renderSprites(screen: Screen, xScroll: Int, yScroll: Int) {
+        val xo = xScroll shr 4
+        val yo = yScroll shr 4
+        val w = (screen.w + 15) shr 4
+        val h = (screen.h + 15) shr 4
         screen.setOffset(xScroll, yScroll)
-        for (i in entities.indices) {
-            entities[i].render(screen)
+        for (y in yo..h + yo) {
+            for (x in xo..w + xo) {
+                if ((x < 0) || y < 0 || x >= this.w || y >= this.h) continue
+                if (entities.size > 0) {
+                    val entities: List<Entity> = entitiesInTiles[x + y * this.w]
+                    sortAndRender(screen, entities)
+                }
+            }
         }
         screen.setOffset(0, 0)
+    }
+
+    private fun sortAndRender(screen: Screen, list: List<Entity>) {
+        Collections.sort(list, spriteSorter)
+        for (i in list.indices) {
+            list[i].render(screen)
+        }
     }
 
     internal fun getTile(x: Int, y: Int): Tile {
@@ -52,13 +79,41 @@ class Level(var w: Int, var h: Int) {
     }
 
     fun add(entity: Entity) {
-        entities.add(entity);
-        entity.init(this);
+        entities.add(entity)
+        entity.init(this)
+        insertEntity(entity.x shr 4, entity.y shr 4, entity)
+    }
+
+    private fun insertEntity(x: Int, y: Int, e: Entity) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return
+        entitiesInTiles[x + y * w].add(e)
+    }
+
+    private fun removeEntity(x: Int, y: Int, e: Entity) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return
+        entitiesInTiles[x + y * w].remove(e)
     }
 
     fun tick() {
-        for (i in entities.indices) {
-            entities[i].tick()
+        var i = 0
+        while (i < entities.size) {
+            val e = entities[i]
+            val xto = e.x shr 4
+            val yto = e.y shr 4
+            e.tick()
+            if (e.removed) {
+                entities.removeAt(i--)
+                removeEntity(xto, yto, e)
+            } else {
+                val xt = e.x shr 4
+                val yt = e.y shr 4
+
+                if (xto != xt || yto != yt) {
+                    removeEntity(xto, yto, e)
+                    insertEntity(xt, yt, e)
+                }
+            }
+            i++
         }
     }
 }

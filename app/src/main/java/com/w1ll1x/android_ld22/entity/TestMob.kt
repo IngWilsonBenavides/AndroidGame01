@@ -9,11 +9,10 @@ class TestMob : Mob() {
     private val shirtColor: Int = random.nextInt(6) * 100 + random.nextInt(6) * 10 + random.nextInt(6)
 
     override fun tick() {
-        if (random.nextInt(40) == 0) {
+        if (!move(xa, ya) || random.nextInt(40) == 0) {
             xa = random.nextInt(3) - 1
             ya = random.nextInt(3) - 1
         }
-        move(xa, ya)
     }
 
     override fun render(screen: Screen) {

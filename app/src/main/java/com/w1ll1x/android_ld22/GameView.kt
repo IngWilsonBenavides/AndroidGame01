@@ -1,5 +1,6 @@
 package com.w1ll1x.android_ld22
 
+import InputHandler
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,6 +10,7 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.View
 import com.w1ll1x.android_ld22.entity.Player
 import com.w1ll1x.android_ld22.entity.TestMob
 import com.w1ll1x.android_ld22.gfx.Color
@@ -18,7 +20,11 @@ import com.w1ll1x.android_ld22.gfx.SpriteSheet
 import com.w1ll1x.android_ld22.level.Level
 
 
-class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
+class GameView(
+    context: Context,
+    private val input: InputHandler,      // ← ya no es lateinit
+    attrs: AttributeSet? = null
+) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
     private var thread: Thread? = null
     private var hasFocus = true
@@ -49,11 +55,11 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         isFocusable = true
         isFocusableInTouchMode = true
 
-        level = Level(8, 8)
-        player = Player()
+        level = Level(64, 64)
+        player = Player(input)
 
         level.add(player);
-        repeat(2 * 10) {
+        repeat(1000) {
             level.add(TestMob())
         }
 
@@ -134,21 +140,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     private fun tick() {
         tickCount++
         level.tick()
-        var xa = 0
-        var ya = 0
-        if (InputState.up) {
-            ya--
+
+        if (!hasFocus) {
+            input.releaseAll()
         }
-        if (InputState.down) {
-            ya++
-        }
-        if (InputState.left) {
-            xa--
-        }
-        if (InputState.right) {
-            xa++
-        }
-        player.move(xa, ya);
     }
 
 

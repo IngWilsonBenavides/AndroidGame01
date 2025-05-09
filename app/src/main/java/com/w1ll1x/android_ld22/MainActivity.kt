@@ -1,5 +1,6 @@
 package com.w1ll1x.android_ld22
 
+import InputHandler
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -20,19 +21,21 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        gameView = GameView(this)
+        val gamePadView = LayoutInflater.from(this)
+            .inflate(R.layout.virtual_gamepad_layout, container, false)
+
+        val inputHandler = InputHandler(gamePadView)
+
+        gameView = GameView(this, inputHandler)
         container.addView(
             gameView, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
-
-        val gamePadView = LayoutInflater.from(this)
-            .inflate(R.layout.virtual_gamepad_layout, container, false)
         container.addView(gamePadView)
 
-        InputHandler(gamePadView)
+        //gameView.setInputHandler(gamePadView)
 
         setContentView(container)
     }

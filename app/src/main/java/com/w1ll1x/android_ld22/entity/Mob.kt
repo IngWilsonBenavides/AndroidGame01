@@ -6,20 +6,22 @@ open class Mob : Entity() {
     protected var walkDist: Int = 0
     protected var dir: Int = 0
 
-    open fun move(xa: Int, ya: Int) {
+    fun move(xa: Int, ya: Int): Boolean {
         if (xa != 0 || ya != 0) {
             walkDist++
             if (xa < 0) dir = 2
             if (xa > 0) dir = 3
             if (ya < 0) dir = 1
             if (ya > 0) dir = 0
+            var stopped = true
+            if (xa != 0 && move2(xa, 0)) stopped = false
+            if (ya != 0 && move2(0, ya)) stopped = false
+            return !stopped
         }
-
-        if (xa != 0) move2(xa, 0)
-        if (ya != 0) move2(0, ya)
+        return true
     }
 
-    private fun move2(xa: Int, ya: Int) {
+    private fun move2(xa: Int, ya: Int): Boolean {
         val xr = 4
         val yr = 2
         var mayPass = true
@@ -35,6 +37,8 @@ open class Mob : Entity() {
         if (mayPass) {
             x += xa
             y += ya
+            return true
         }
+        return false
     }
 }
