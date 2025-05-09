@@ -182,8 +182,22 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             val msg = "Click to Focus!"
             val xx = (WIDTH - msg.length * 8) / 2
             val yy = (HEIGHT - 8) / 2
+            val w = msg.length
+            val h = 1
+
             screen.render(xx - 8, yy - 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
+            screen.render(xx + w * 8, yy - 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 1)
+            screen.render(xx - 8, yy + 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 2)
+            screen.render(xx + w * 8, yy + 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 3)
             Font.draw("Click to Focus!", screen, xx, yy, Color.get(5, 555, 555, 555))
+            for (x in 0 until w) {
+                screen.render(xx + x * 8, yy - 8, 1 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
+                screen.render(xx + x * 8, yy + 8, 1 + 13 * 32, Color.get(-1, 1, 5, 445), 2)
+            }
+            for (y in 0 until h) {
+                screen.render(xx - 8, yy + y * 8, 2 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
+                screen.render(xx + w * 8, yy + y * 8, 2 + 13 * 32, Color.get(-1, 1, 5, 445), 1)
+            }
         }
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
