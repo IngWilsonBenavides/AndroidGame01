@@ -13,6 +13,7 @@ import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
+import com.w1ll1x.ld22.level.Level
 
 
 class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
@@ -40,6 +41,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     private val colors1 = IntArray(256)
     private val colors2 = IntArray(256)
     private var tickCount = 0
+    private val level = Level(64, 64)
+
+    private var xScroll = 0
+    private var yScroll = 0
 
     init {
         holder.addCallback(this)
@@ -102,20 +107,20 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         if (InputState.up) {
             dir = 1
             walked = true
-            screen.yScroll--
+            yScroll--
         } else if (InputState.down) {
             dir = 0
             walked = true
-            screen.yScroll++
+            yScroll++
         }
         if (InputState.left) {
             dir = 2
             walked = true
-            screen.xScroll--
+            xScroll--
         } else if (InputState.right) {
             dir = 3
             walked = true
-            screen.xScroll++
+            xScroll++
         }
         if (walked) walkDist++
     }
@@ -144,7 +149,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     }
 
     private fun render() {
-        screen.renderBackground()
+        level.render(screen, xScroll, yScroll)
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
                 pixels[x + y * WIDTH] = colors1[screen.pixels[x + y * screen.w]]

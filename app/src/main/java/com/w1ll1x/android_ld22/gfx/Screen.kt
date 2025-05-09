@@ -1,20 +1,23 @@
 package com.w1ll1x.android_ld22.gfx
 
-import java.util.Random
-
 
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
     private val sprites = mutableListOf<Sprite>()
-
+    /**
     private var tiles: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
     private var colors: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
     private var databits: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
+    */
+    var xOffset: Int = 0
+    var yOffset: Int = 0
+
     var xScroll: Int = 0
     var yScroll: Int = 0
 
     var pixels: IntArray = IntArray(w * h)
 
     init {
+        /**
         val random = Random()
         for (i in 0 until MAP_WIDTH * MAP_WIDTH) {
             colors[i] = Color.get(0, 40, 50, 40)
@@ -31,7 +34,8 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
                 databits[i] = random.nextInt(4)
             }
         }
-        Font.setMap("Prueba Texto en Pantalla", this, 0, 0, Color.get(0, 555, 555, 555))
+        Font.setMap("Prueba de texto en pantalla", this, 0, 0, Color.get(0, 555, 555, 555))
+        */
     }
 
 
@@ -41,6 +45,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
         }
     }
 
+    /**
     fun renderBackground() {
         for (yt in (yScroll shr 3)..((yScroll + h) shr 3)) {
             val yp = yt * 8 - yScroll
@@ -57,8 +62,11 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
         }
         sprites.clear()
     }
+    */
 
     fun render(xp: Int, yp: Int, tile: Int, colors: Int, bits: Int) {
+        val xpp = xp - xOffset
+        val ypp = yp - yOffset
         val mirrorX = (bits and BIT_MIRROR_X) > 0
         val mirrorY = (bits and BIT_MIRROR_Y) > 0
 
@@ -82,16 +90,25 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
         }
     }
 
+    fun setOffset(xOffset: Int, yOffset: Int) {
+        this.xOffset = xOffset
+        this.yOffset = yOffset
+    }
+
+    /**
     fun setTile(x: Int, y: Int, tile: Int, color: Int, bits: Int) {
         val tp = (x and MAP_WIDTH_MASK) + (y and MAP_WIDTH_MASK) * MAP_WIDTH
         tiles[tp] = tile
         colors[tp] = color
         databits[tp] = bits
     }
+    */
 
     companion object {
+        /**
         private const val MAP_WIDTH = 64
         private const val MAP_WIDTH_MASK = MAP_WIDTH - 1
+        */
 
         const val BIT_MIRROR_X: Int = 0x01
         const val BIT_MIRROR_Y: Int = 0x02

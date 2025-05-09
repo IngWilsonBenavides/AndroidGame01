@@ -10,6 +10,7 @@ class Font {
                 "0123456789.,!?'\"-+=/\\%()<>:;     " +  //
                 ""
 
+        /**
         fun setMap(msg: String, screen: Screen, x: Int, y: Int, col: Int) {
             var msg = msg
             msg = msg.uppercase(Locale.getDefault())
@@ -20,6 +21,7 @@ class Font {
                 }
             }
         }
+        */
 
         fun draw(msg: String, screen: Screen, x: Int, y: Int, col: Int) {
             var msg = msg
