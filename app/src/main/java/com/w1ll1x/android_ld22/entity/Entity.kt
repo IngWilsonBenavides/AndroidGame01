@@ -6,8 +6,8 @@ import java.util.Random
 
 open class Entity {
     protected val random: Random = Random()
-    var x: Int = 0
-    var y: Int = 0
+    open var x: Int = 0
+    open var y: Int = 0
     var removed: Boolean = false
     lateinit var level: Level
 

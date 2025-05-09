@@ -6,6 +6,7 @@ import com.w1ll1x.android_ld22.gfx.Screen
 class TestMob : Mob() {
     private var xa = 0
     private var ya = 0
+    private val shirtColor: Int = random.nextInt(6) * 100 + random.nextInt(6) * 10 + random.nextInt(6)
 
     override fun tick() {
         if (random.nextInt(40) == 0) {
@@ -37,9 +38,9 @@ class TestMob : Mob() {
         val xo = x - 8
         val yo = y - 12
 
-        screen.render(xo + 8 * flip1, yo + 0, xt + yt * 32, Color.get(-1, 100, 220, 532), flip1)
-        screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, 220, 532), flip1)
-        screen.render(xo + 8 * flip2, yo + 8, xt + (yt + 1) * 32, Color.get(-1, 100, 220, 532), flip2)
-        screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, 220, 532), flip2)
+        screen.render(xo + 8 * flip1, yo + 0, xt + yt * 32, Color.get(-1, 100, shirtColor, 532), flip1);
+        screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, shirtColor, 532), flip1);
+        screen.render(xo + 8 * flip2, yo + 8, xt + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
+        screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
     }
 }

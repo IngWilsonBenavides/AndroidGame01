@@ -47,7 +47,7 @@ class Level(var w: Int, var h: Int) {
     }
 
     internal fun getTile(x: Int, y: Int): Tile {
-        if (x < 0 || y < 0 || x >= w || y >= h) return Tile.grass
+        if (x < 0 || y < 0 || x >= w || y >= h) return Tile.rock
         return Tile.tiles[this.tiles[x + y * w].toInt()]
     }
 

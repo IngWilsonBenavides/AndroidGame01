@@ -53,10 +53,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         player = Player()
 
         level.add(player);
-        level.add(TestMob())
-        level.add(TestMob())
-        level.add(TestMob())
-        level.add(TestMob())
+        repeat(2 * 10) {
+            level.add(TestMob())
+        }
 
         var pp = 0
         for (r in 0..5) {
@@ -82,14 +81,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
-        val preWarmTime = System.nanoTime() + 2_000_000_000L
+        screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
+        running = true
+        thread = Thread(this).also { it.start() }
+
+        val preWarmTime = System.nanoTime() + 3_000_000_000L
         while (System.nanoTime() < preWarmTime) {
             Thread.yield()
         }
-        screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
-
-        running = true
-        thread = Thread(this).also { it.start() }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
@@ -165,7 +164,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         screen.clear()
         level.renderSprites(screen, xScroll, yScroll)
 
-        Font.draw("Testing the 0341879123", screen, 0, 0, Color.get(-1, 555, 555, 555))
+        Font.draw("Texto 0123456789.,!?'\"-+=/\\%()<>", screen, 0, 0, Color.get(-1, 555, 555, 555))
         if (!this.hasFocus) {
             val msg = "Click to Focus!"
             val xx = (WIDTH - msg.length * 8) / 2

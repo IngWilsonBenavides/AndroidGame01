@@ -1,6 +1,8 @@
 package com.w1ll1x.android_ld22.entity
 
 open class Mob : Entity() {
+    override var x: Int = 8
+    override var y: Int = 8
     protected var walkDist: Int = 0
     protected var dir: Int = 0
 
