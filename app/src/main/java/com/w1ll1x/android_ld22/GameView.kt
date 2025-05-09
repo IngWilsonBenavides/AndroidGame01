@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.w1ll1x.android_ld22.entity.Player
+import com.w1ll1x.android_ld22.entity.TestMob
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
@@ -52,6 +53,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         player = Player()
 
         level.add(player);
+        level.add(TestMob())
+        level.add(TestMob())
+        level.add(TestMob())
+        level.add(TestMob())
 
         var pp = 0
         for (r in 0..5) {
@@ -77,6 +82,10 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
+        val preWarmTime = System.nanoTime() + 2_000_000_000L
+        while (System.nanoTime() < preWarmTime) {
+            Thread.yield()
+        }
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
         running = true
@@ -125,6 +134,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     private fun tick() {
         tickCount++
+        level.tick()
         var xa = 0
         var ya = 0
         if (InputState.up) {

@@ -32,7 +32,7 @@ class Level(var w: Int, var h: Int) {
         screen.setOffset(xScroll, yScroll)
         for (y in yo..(h + yo)) {
             for (x in xo..(w + xo)) {
-                getTile(x, y)?.render(screen, this, x, y)
+                getTile(x, y).render(screen, this, x, y)
             }
         }
         screen.setOffset(0, 0)
@@ -48,11 +48,17 @@ class Level(var w: Int, var h: Int) {
 
     internal fun getTile(x: Int, y: Int): Tile {
         if (x < 0 || y < 0 || x >= w || y >= h) return Tile.grass
-        return Tile.tiles[this.tiles[x + y * w].toInt()] ?: Tile.grass
+        return Tile.tiles[this.tiles[x + y * w].toInt()]
     }
 
     fun add(entity: Entity) {
         entities.add(entity);
         entity.init(this);
+    }
+
+    fun tick() {
+        for (i in entities.indices) {
+            entities[i].tick()
+        }
     }
 }

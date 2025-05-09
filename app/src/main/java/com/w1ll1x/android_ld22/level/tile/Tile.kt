@@ -18,7 +18,7 @@ abstract class Tile(id: Int) {
     }
 
     companion object {
-        var tiles: Array<Tile?> = arrayOfNulls(256)
+        var tiles: Array<Tile> = Array(256){ Tile.grass }
         var grass: Tile = GrassTile(0)
         var rock: Tile = RockTile(1)
     }
