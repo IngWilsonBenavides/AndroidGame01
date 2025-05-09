@@ -31,7 +31,7 @@ class Player(private val input: InputHandler) : Mob() {
         }
         if (dir > 1) {
             flip1 = 0
-            flip2 = (walkDist shr 5) and 1
+            flip2 = (walkDist shr 4) and 1
             if (dir == 2) {
                 flip1 = 1
             }
@@ -39,7 +39,7 @@ class Player(private val input: InputHandler) : Mob() {
         }
 
         val xo = x - 8
-        val yo = y - 12
+        val yo = y - 11
 
         screen.render(xo + 8 * flip1, yo + 0, xt + yt * 32, Color.get(-1, 100, 220, 532), flip1)
         screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, 220, 532), flip1)

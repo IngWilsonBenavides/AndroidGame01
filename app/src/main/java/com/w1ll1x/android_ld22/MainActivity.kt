@@ -35,8 +35,6 @@ class MainActivity : AppCompatActivity() {
         )
         container.addView(gamePadView)
 
-        //gameView.setInputHandler(gamePadView)
-
         setContentView(container)
     }
 

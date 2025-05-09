@@ -22,7 +22,7 @@ import com.w1ll1x.android_ld22.level.Level
 
 class GameView(
     context: Context,
-    private val input: InputHandler,      // ← ya no es lateinit
+    private val input: InputHandler,
     attrs: AttributeSet? = null
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
@@ -86,15 +86,14 @@ class GameView(
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
+        val preWarmTime = System.nanoTime() + 2_000_000_000L
+        while (System.nanoTime() < preWarmTime) {
+            Thread.yield()
+        }
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
         running = true
         thread = Thread(this).also { it.start() }
-
-        val preWarmTime = System.nanoTime() + 3_000_000_000L
-        while (System.nanoTime() < preWarmTime) {
-            Thread.yield()
-        }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
@@ -148,9 +147,14 @@ class GameView(
 
 
     private fun render() {
-        val xScroll = player.x - screen.w / 2
-        val yScroll = player.y - screen.h / 2
+        var xScroll = player.x - screen.w / 2
+        var yScroll = player.y - screen.h / 2
+        if (xScroll < 0) xScroll = 0
+        if (yScroll < 0) yScroll = 0
+        if (xScroll > level.w * 16 - screen.w) xScroll = level.w * 16 - screen.w
+        if (yScroll > level.h * 16 - screen.h) yScroll = level.h * 16 - screen.h
         level.renderBackground(screen, xScroll, yScroll)
+
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
                 pixels[x + y * WIDTH] = colors1[screen.pixels[x + y * screen.w]]

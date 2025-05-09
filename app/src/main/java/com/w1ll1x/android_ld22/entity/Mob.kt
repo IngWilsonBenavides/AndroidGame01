@@ -23,7 +23,7 @@ open class Mob : Entity() {
 
     private fun move2(xa: Int, ya: Int): Boolean {
         val xr = 4
-        val yr = 2
+        val yr = 3
         var mayPass = true
         var c = 0
         while (c < 4 && mayPass) {
