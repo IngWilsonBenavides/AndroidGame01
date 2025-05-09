@@ -47,22 +47,26 @@ class Level(var w: Int, var h: Int) {
         }
         screen.setOffset(0, 0)
     }
-
+    private val rowSprites = mutableListOf<Entity>()
     fun renderSprites(screen: Screen, xScroll: Int, yScroll: Int) {
         val xo = xScroll shr 4
         val yo = yScroll shr 4
-        val w = (screen.w + 15) shr 4
-        val h = (screen.h + 15) shr 4
+        val w  = (screen.w + 15) shr 4
+        val h  = (screen.h + 15) shr 4
+
         screen.setOffset(xScroll, yScroll)
-        for (y in yo..h + yo) {
-            for (x in xo..w + xo) {
-                if ((x < 0) || y < 0 || x >= this.w || y >= this.h) continue
-                if (entities.size > 0) {
-                    val entities: List<Entity> = entitiesInTiles[x + y * this.w]
-                    sortAndRender(screen, entities)
-                }
+
+        for (y in yo..(h + yo)) {
+            for (x in xo..(w + xo)) {
+                if (x !in 0 until this.w || y !in 0 until this.h) continue
+                rowSprites += entitiesInTiles[x + y * this.w]
             }
+            if (rowSprites.isNotEmpty()) {
+                sortAndRender(screen, rowSprites)
+            }
+            rowSprites.clear()
         }
+
         screen.setOffset(0, 0)
     }
 

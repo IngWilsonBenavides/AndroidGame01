@@ -7,7 +7,8 @@ import com.w1ll1x.android_ld22.gfx.Screen
 
 class Player(private val input: InputHandler) : Mob() {
 
-    //private lateinit var input: InputHandler
+    override var x = 16
+    override var y = 16
     override fun tick() {
         var xa = 0
         var ya = 0

@@ -59,7 +59,7 @@ class GameView(
         player = Player(input)
 
         level.add(player);
-        repeat(1) {
+        repeat(3 * 1000) {
             level.add(TestMob())
         }
 
@@ -86,7 +86,7 @@ class GameView(
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        val preWarmTime = System.nanoTime() + 3_000_000_000L
+        val preWarmTime = System.nanoTime() + 4_000_000_000L
         while (System.nanoTime() < preWarmTime) {
             Thread.yield()
         }

@@ -6,14 +6,14 @@ import com.w1ll1x.android_ld22.gfx.Screen
 class TestMob : Mob() {
     private var xa = 0
     private var ya = 0
-    override var x = 32
-    override var y = 32
+    override var x = random.nextInt(64 * 16)
+    override var y = random.nextInt(64 * 16)
     private val shirtColor: Int = random.nextInt(6) * 100 + random.nextInt(6) * 10 + random.nextInt(6)
 
     override fun tick() {
         if (!move(xa, ya) || random.nextInt(40) == 0) {
-            //xa = random.nextInt(3) - 1
-            //ya = random.nextInt(3) - 1
+            xa = random.nextInt(3) - 1
+            ya = random.nextInt(3) - 1
         }
     }
 
@@ -43,9 +43,5 @@ class TestMob : Mob() {
         screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, shirtColor, 532), flip1);
         screen.render(xo + 8 * flip2, yo + 8, xt + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
         screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
-    }
-
-    override fun blocks(mob: Mob): Boolean {
-        return true
     }
 }

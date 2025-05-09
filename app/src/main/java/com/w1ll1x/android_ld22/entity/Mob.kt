@@ -36,30 +36,44 @@ open class Mob : Entity() {
             }
         }
 
-        val entities = if (hitResults.isNotEmpty()) {
-            hitResults.removeAt(hitResults.lastIndex)
+        val isInside: MutableList<Entity>
+        val wasInside: MutableList<Entity>
+
+        if (hitResults.isNotEmpty()) {
+            isInside = hitResults.removeAt(hitResults.lastIndex)
         } else {
-            mutableListOf<Entity>()
+            isInside = mutableListOf()
         }
 
-        level.getEntities(
-            entities,
-            x + xa - xr, y + ya - yr,
-            x + xa + xr, y + ya + yr
-        )
+        if (hitResults.isNotEmpty()) {
+            wasInside = hitResults.removeAt(hitResults.lastIndex)
+        } else {
+            wasInside = mutableListOf()
+        }
 
-        for (e in entities) {
+        level.getEntities(wasInside, x - xr, y - yr, x + xr, y + yr)
+        level.getEntities(isInside, x + xa - xr, y + ya - yr, x + xa + xr, y + ya + yr)
+
+        isInside.removeAll(wasInside)
+
+        for (e in isInside) {
             if (e === this) continue
             if (e.blocks(this)) {
                 return false
             }
         }
 
-        entities.clear()
-        hitResults.add(entities)
+        isInside.clear()
+        wasInside.clear()
+        hitResults.add(wasInside)
+        hitResults.add(isInside)
 
         x += xa
         y += ya
+        return true
+    }
+
+    override fun blocks(mob: Mob): Boolean {
         return true
     }
 }
