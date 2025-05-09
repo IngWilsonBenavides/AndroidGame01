@@ -77,15 +77,15 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
         for (y in 0..7) {
             var ys = y
             if (mirrorY) ys = 7 - y
-            if (y + yp < 0 || y + yp >= h) continue
+            if (y + ypp < 0 || y + ypp >= h) continue
 
             for (x in 0..7) {
-                if (x + xp < 0 || x + xp >= w) continue
+                if (x + xpp < 0 || x + xpp >= w) continue
 
                 var xs = x
                 if (mirrorX) xs = 7 - x
                 val col = (colors shr (sheet.pixels[xs + ys * sheet.width + toffs] * 8)) and 255
-                if (col < 255) pixels[x + xp + (y + yp) * w] = col
+                if (col < 255) pixels[x + xpp + (y + ypp) * w] = col
             }
         }
     }

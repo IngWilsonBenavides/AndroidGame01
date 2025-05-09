@@ -9,11 +9,12 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import com.w1ll1x.android_ld22.entity.Player
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
-import com.w1ll1x.ld22.level.Level
+import com.w1ll1x.android_ld22.level.Level
 
 
 class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
@@ -41,19 +42,42 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     private val colors1 = IntArray(256)
     private val colors2 = IntArray(256)
     private var tickCount = 0
-    private val level = Level(64, 64)
-
-    private var xScroll = 0
-    private var yScroll = 0
+    private var level: Level
+    private var player: Player
 
     init {
         holder.addCallback(this)
         isFocusable = true
         isFocusableInTouchMode = true
+
+        level = Level(8, 8)
+        player = Player()
+
+        level.add(player);
+
+        var pp = 0
+        for (r in 0..5) {
+            for (g in 0..5) {
+                for (b in 0..5) {
+                    val rr = (r * 255 / 5)
+                    val gg = (g * 255 / 5)
+                    val bb = (b * 255 / 5)
+                    val mid = (rr * 30 + gg * 59 + bb * 11) / 100
+                    val r1 = ((rr + mid) / 2) * 200 / 255 + 10
+                    val g1 = ((gg + mid) / 2) * 200 / 255 + 10
+                    val b1 = ((bb + mid) / 2) * 200 / 255 + 15
+                    colors1[pp] = r1 shl 16 or (g1 shl 8) or b1
+
+                    val r2 = ((rr + mid) / 2) * 200 / 255 + 45
+                    val g2 = ((gg + mid) / 2) * 200 / 255 + 45
+                    val b2 = ((bb + mid) / 2) * 200 / 255 + 55
+                    colors2[pp++] = r2 shl 16 or (g2 shl 8) or b2
+                }
+            }
+        }
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        init()
         val icons = BitmapFactory.decodeResource(resources, R.drawable.icons2)
         screen = Screen(WIDTH, HEIGHT, SpriteSheet(icons))
 
@@ -67,7 +91,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}
-    
+
     override fun run() {
         var lastTime = System.nanoTime()
         var unprocessed = 0.0
@@ -103,52 +127,34 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     private fun tick() {
         tickCount++
-        var walked = false
+        var xa = 0
+        var ya = 0
         if (InputState.up) {
-            dir = 1
-            walked = true
-            yScroll--
-        } else if (InputState.down) {
-            dir = 0
-            walked = true
-            yScroll++
+            ya--
+        }
+        if (InputState.down) {
+            ya++
         }
         if (InputState.left) {
-            dir = 2
-            walked = true
-            xScroll--
-        } else if (InputState.right) {
-            dir = 3
-            walked = true
-            xScroll++
+            xa--
         }
-        if (walked) walkDist++
-    }
-
-    private fun init() {
-        var pp = 0
-        for (r in 0..5) {
-            for (g in 0..5) {
-                for (b in 0..5) {
-                    val rr = (r * 255 / 5)
-                    val gg = (g * 255 / 5)
-                    val bb = (b * 255 / 5)
-                    val mid = (rr * 30 + gg * 59 + bb * 11) / 100
-                    val r1 = ((rr + mid) / 2) * 200 / 255 + 10
-                    val g1 = ((gg + mid) / 2) * 200 / 255 + 10
-                    val b1 = ((bb + mid) / 2) * 200 / 255 + 15
-                    colors1[pp] = r1 shl 16 or (g1 shl 8) or b1
-
-                    val r2 = ((rr + mid) / 2) * 200 / 255 + 45
-                    val g2 = ((gg + mid) / 2) * 200 / 255 + 45
-                    val b2 = ((bb + mid) / 2) * 200 / 255 + 55
-                    colors2[pp++] = r2 shl 16 or (g2 shl 8) or b2
-                }
-            }
+        if (InputState.right) {
+            xa++
+        }
+        if (xa != 0 || ya != 0) {
+            if (xa < 0) dir = 2
+            if (xa > 0) dir = 3
+            if (ya < 0) dir = 1
+            if (ya > 0) dir = 0
+            player.move(xa, ya)
+            walkDist++
         }
     }
+
 
     private fun render() {
+        val xScroll = player.x - screen.w / 2
+        val yScroll = player.y - screen.h / 2
         level.render(screen, xScroll, yScroll)
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
