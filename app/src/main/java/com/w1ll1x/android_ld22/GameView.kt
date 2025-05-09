@@ -33,12 +33,12 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     private val bufferBitmap: Bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.RGB_565)
     private val pixels = IntArray(WIDTH * HEIGHT)
-    private var tickCount = 0
     private lateinit var screen: Screen
     private var walkDist = 0
     private var dir = 0
 
-    private val colors = IntArray(256)
+    private val colors1 = IntArray(256)
+    private val colors2 = IntArray(256)
 
     init {
         holder.addCallback(this)
@@ -101,8 +101,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             dir = 1
             walked = true
             screen.yScroll--
-        }
-        if (InputState.down) {
+        } else if (InputState.down) {
             dir = 0
             walked = true
             screen.yScroll++
@@ -111,14 +110,12 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             dir = 2
             walked = true
             screen.xScroll--
-        }
-        if (InputState.right) {
+        } else if (InputState.right) {
             dir = 3
             walked = true
             screen.xScroll++
         }
         if (walked) walkDist++
-        tickCount++
     }
 
     private fun init() {
@@ -130,18 +127,28 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
                     var gg = (g * 255 / 5)
                     var bb = (b * 255 / 5)
                     val mid = (rr * 30 + gg * 59 + bb * 11) / 100
-                    rr = ((rr + mid) / 2) * 200 / 255 + 35
-                    gg = ((gg + mid) / 2) * 200 / 255 + 35
-                    bb = ((bb + mid) / 2) * 200 / 255 + 40
-                    colors[pp++] = rr shl 16 or (gg shl 8) or bb
+                    val r1 = ((rr + mid) / 2) * 200 / 255 + 10
+                    val g1 = ((gg + mid) / 2) * 200 / 255 + 10
+                    val b1 = ((bb + mid) / 2) * 200 / 255 + 15
+                    colors1[pp] = r1 shl 16 or (g1 shl 8) or b1
+
+                    val r2 = ((rr + mid) / 2) * 200 / 255 + 45
+                    val g2 = ((gg + mid) / 2) * 200 / 255 + 45
+                    val b2 = ((bb + mid) / 2) * 200 / 255 + 55
+                    colors2[pp++] = r2 shl 16 or (g2 shl 8) or b2
                 }
             }
         }
     }
 
     private fun render() {
-        // renderizado de tiles sobre pixels
-        screen.render()
+        screen.renderBackground()
+        for (y in 0 until screen.h) {
+            for (x in 0 until screen.w) {
+                pixels[x + y * WIDTH] = colors1[screen.pixels[x + y * screen.w]]
+            }
+        }
+        screen.clear()
 
         run {
             val xo = WIDTH / 2 - 8
@@ -173,11 +180,15 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         Font.draw("Testing the 0341879123", screen, 0, 0, Color.get(-1, 555, 555, 555))
         if (!this.hasFocus) {
             val msg = "Click to Focus!"
-            Font.draw("Click to Focus!", screen, (WIDTH - msg.length * 8) / 2, (HEIGHT - 8) / 2, Color.get(-1, 555, 555, 555))
+            val xx = (WIDTH - msg.length * 8) / 2
+            val yy = (HEIGHT - 8) / 2
+            screen.render(xx - 8, yy - 8, 0 + 13 * 32, Color.get(-1, 1, 5, 445), 0)
+            Font.draw("Click to Focus!", screen, xx, yy, Color.get(5, 555, 555, 555))
         }
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
-                pixels[x + y * WIDTH] = colors[screen.pixels[x + y * screen.w]]
+                val cc = screen.pixels[x + y * screen.w]
+                if (cc < 255) pixels[x + y * WIDTH] = colors2[cc]
             }
         }
         bufferBitmap.setPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
@@ -194,7 +205,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         }
     }
 
-    fun onFocusChange(gameView: GameView, hasFocus: Boolean) {
+    fun onFocusChange(hasFocus: Boolean) {
         this.hasFocus = hasFocus
         Log.i("GameView", "Focus change in GameView: $hasFocus")
     }

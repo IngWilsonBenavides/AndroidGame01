@@ -31,10 +31,17 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
                 databits[i] = random.nextInt(4)
             }
         }
-        Font.setMap("Testing the 0341879123", this, 0, 0, Color.get(0, 555, 555, 555))
+        Font.setMap("Prueba Texto en Pantalla", this, 0, 0, Color.get(0, 555, 555, 555))
     }
 
-    fun render() {
+
+    fun clear() {
+        for (i in pixels.indices) {
+            pixels[i] = 255
+        }
+    }
+
+    fun renderBackground() {
         for (yt in (yScroll shr 3)..((yScroll + h) shr 3)) {
             val yp = yt * 8 - yScroll
 

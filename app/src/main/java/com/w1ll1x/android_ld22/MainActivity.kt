@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
         Log.i("GameView", "window focus changed: $hasFocus")
 
         if (::gameView.isInitialized) {
-            gameView.onFocusChange(gameView, hasFocus)
+            gameView.onFocusChange(hasFocus)
         }
     }
 }
