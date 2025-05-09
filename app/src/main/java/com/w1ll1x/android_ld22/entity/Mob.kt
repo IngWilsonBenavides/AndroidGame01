@@ -1,10 +1,14 @@
 package com.w1ll1x.android_ld22.entity
 
+
 open class Mob : Entity() {
     override var x: Int = 8
     override var y: Int = 8
+    override var xr = 4
+    override var yr = 3
     protected var walkDist: Int = 0
     protected var dir: Int = 0
+    private var hitResults = mutableListOf<MutableList<Entity>>()
 
     fun move(xa: Int, ya: Int): Boolean {
         if (xa != 0 || ya != 0) {
@@ -22,23 +26,40 @@ open class Mob : Entity() {
     }
 
     private fun move2(xa: Int, ya: Int): Boolean {
-        val xr = 4
-        val yr = 3
-        var mayPass = true
-        var c = 0
-        while (c < 4 && mayPass) {
-            val xt = ((x + xa) + (c % 2 * 2 - 1) * xr) shr 4
-            val yt = ((y + ya) + (c / 2 * 2 - 1) * yr) shr 4
+        require(!(xa != 0 && ya != 0)) { "Move2 can only move along one axis at a time!" }
+
+        for (c in 0 until 4) {
+            val xt = ((x + xa) + ((c % 2 * 2 - 1) * xr)) shr 4
+            val yt = ((y + ya) + ((c / 2 * 2 - 1) * yr)) shr 4
             if (!level.getTile(xt, yt).mayPass(level, xt, yt, this)) {
-                mayPass = false
+                return false
             }
-            c++
         }
-        if (mayPass) {
-            x += xa
-            y += ya
-            return true
+
+        val entities = if (hitResults.isNotEmpty()) {
+            hitResults.removeAt(hitResults.lastIndex)
+        } else {
+            mutableListOf<Entity>()
         }
-        return false
+
+        level.getEntities(
+            entities,
+            x + xa - xr, y + ya - yr,
+            x + xa + xr, y + ya + yr
+        )
+
+        for (e in entities) {
+            if (e === this) continue
+            if (e.blocks(this)) {
+                return false
+            }
+        }
+
+        entities.clear()
+        hitResults.add(entities)
+
+        x += xa
+        y += ya
+        return true
     }
 }
