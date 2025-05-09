@@ -10,8 +10,10 @@ import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.w1ll1x.android_ld22.gfx.Color
+import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.gfx.SpriteSheet
+
 
 class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
@@ -32,6 +34,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     private val pixels = IntArray(WIDTH * HEIGHT)
     private var tickCount = 0
     private lateinit var screen: Screen
+    private var walkDist = 0
+    private var dir = 0
 
     private val colors = IntArray(256)
 
@@ -89,11 +93,29 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     }
 
     private fun tick() {
+        var walked = false
+        if (InputState.up) {
+            dir = 1
+            walked = true
+            screen.yScroll--
+        }
+        if (InputState.down) {
+            dir = 0
+            walked = true
+            screen.yScroll++
+        }
+        if (InputState.left) {
+            dir = 2
+            walked = true
+            screen.xScroll--
+        }
+        if (InputState.right) {
+            dir = 3
+            walked = true
+            screen.xScroll++
+        }
+        if (walked) walkDist++
         tickCount++
-        if (InputState.up) screen.yScroll--
-        if (InputState.down) screen.yScroll++
-        if (InputState.left) screen.xScroll--
-        if (InputState.right) screen.xScroll++
     }
 
     private fun init() {
@@ -122,12 +144,30 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             val xo = WIDTH / 2 - 8
             val yo = HEIGHT / 2 - 8
 
-            val flip = (screen.yScroll shr 3) and 1
-            screen.render(xo + 8 * flip, yo + 0, 0 + 14 * 32, Color.get(-1, 100, 220, 532), flip)
-            screen.render(xo + 8 - 8 * flip, yo + 0, 1 + 14 * 32, Color.get(-1, 100, 220, 532), flip)
-            screen.render(xo + 8 * flip, yo + 8, 0 + 15 * 32, Color.get(-1, 100, 220, 532), flip)
-            screen.render(xo + 8 - 8 * flip, yo + 8, 1 + 15 * 32, Color.get(-1, 100, 220, 532), flip)
+            var xt = 0
+            val yt = 14
+
+            var flip1 = (walkDist shr 3) and 1
+            var flip2 = (walkDist shr 3) and 1
+
+            if (dir == 1) {
+                xt += 2
+            }
+            if (dir > 1) {
+                flip1 = 0
+                flip2 = (walkDist shr 5) and 1
+                if (dir == 2) {
+                    flip1 = 1
+                }
+                xt = 4 + ((walkDist shr 3) and 1) * 2
+            }
+
+            screen.render(xo + 8 * flip1, yo + 0, xt + yt * 32, Color.get(-1, 100, 220, 532), flip1)
+            screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, 220, 532), flip1)
+            screen.render(xo + 8 * flip2, yo + 8, xt + (yt + 1) * 32, Color.get(-1, 100, 220, 532), flip2)
+            screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, 220, 532), flip2)
         }
+        Font.draw("Testing the 0341879123", screen, 0, 0, Color.get(-1, 555, 555, 555))
         for (y in 0 until screen.h) {
             for (x in 0 until screen.w) {
                 pixels[x + y * WIDTH] = colors[screen.pixels.get(x + y * screen.w)]

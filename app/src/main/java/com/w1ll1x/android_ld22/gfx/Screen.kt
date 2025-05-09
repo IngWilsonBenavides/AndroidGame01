@@ -4,7 +4,6 @@ import java.util.Random
 
 
 class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
-    //private val sprites: List<Sprite> = ArrayList()
     private val sprites = mutableListOf<Sprite>()
 
     private var tiles: IntArray = IntArray(MAP_WIDTH * MAP_WIDTH)
@@ -32,7 +31,7 @@ class Screen(val w: Int, val h: Int, private val sheet: SpriteSheet) {
                 databits[i] = random.nextInt(4)
             }
         }
-        Font().draw("Testing the 0341879123", this, 0, 0)
+        Font.setMap("Testing the 0341879123", this, 0, 0, Color.get(0, 555, 555, 555))
     }
 
     fun render() {
