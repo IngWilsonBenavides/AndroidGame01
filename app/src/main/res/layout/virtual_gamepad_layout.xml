@@ -1,83 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_gravity="bottom|start"
-    android:columnCount="3"
-    android:rowCount="3">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/gamepad_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-    <Space
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="0"
-        android:layout_column="0" />
+    <!-- 1) cruceta de flechas en bottom|start -->
+    <GridLayout
+        android:id="@+id/dpad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:columnCount="3"
+        android:rowCount="3"
+        android:padding="8dp">
 
-    <ImageButton
-        android:id="@+id/btnUp"
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="0"
-        android:layout_column="1"
-        android:alpha="@fraction/btn_opacity_medium"
-        android:background="@drawable/ic_circle_button_background"
-        android:contentDescription="@string/up_arrow_button_str"
-        android:src="@drawable/ic_arrow_up" />
+        <!-- (aquí copia tu contenido actual de flechas) -->
+        <Space android:layout_row="0" android:layout_column="0"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"/>
+        <ImageButton android:id="@+id/btnUp" android:layout_row="0" android:layout_column="1"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/up_arrow_button_str"
+            android:src="@drawable/ic_arrow_up" />
+        <Space android:layout_row="0" android:layout_column="2"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"/>
 
-    <Space
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="0"
-        android:layout_column="2" />
+        <ImageButton android:id="@+id/btnLeft" android:layout_row="1" android:layout_column="0"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/left_arrow_button_str"
+            android:src="@drawable/ic_arrow_left" />
+        <Space android:layout_row="1" android:layout_column="1"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"/>
+        <ImageButton android:id="@+id/btnRight" android:layout_row="1" android:layout_column="2"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/right_arrow_button_str"
+            android:src="@drawable/ic_arrow_right" />
 
-    <ImageButton
-        android:id="@+id/btnLeft"
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="1"
-        android:layout_column="0"
-        android:alpha="@fraction/btn_opacity_medium"
-        android:background="@drawable/ic_circle_button_background"
-        android:contentDescription="@string/left_arrow_button_str"
-        android:src="@drawable/ic_arrow_left" />
+        <Space android:layout_row="2" android:layout_column="0"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"/>
+        <ImageButton android:id="@+id/btnDown" android:layout_row="2" android:layout_column="1"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/down_arrow_button_str"
+            android:src="@drawable/ic_arrow_down" />
+        <Space android:layout_row="2" android:layout_column="2"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"/>
+    </GridLayout>
 
-    <Space
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="1"
-        android:layout_column="1" />
+    <GridLayout
+        android:id="@+id/action_pad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/margin_medium"
+        android:layout_marginBottom="@dimen/margin_large"
+        android:columnCount="2"
+        android:rowCount="2"
+        android:padding="8dp">
 
-    <ImageButton
-        android:id="@+id/btnRight"
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="1"
-        android:layout_column="2"
-        android:alpha="@fraction/btn_opacity_medium"
-        android:background="@drawable/ic_circle_button_background"
-        android:contentDescription="@string/right_arrow_button_str"
-        android:src="@drawable/ic_arrow_right" />
+        <ImageButton
+            android:id="@+id/btnA"
+            android:layout_row="0"
+            android:layout_column="0"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:layout_marginEnd="@dimen/margin_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/a_button_str"
+            android:src="@drawable/ic_button_a" />
 
-    <Space
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="2"
-        android:layout_column="0" />
+        <ImageButton
+            android:id="@+id/btnB"
+            android:layout_row="0"
+            android:layout_column="1"
+            android:layout_width="@dimen/size_icon_medium"
+            android:layout_height="@dimen/size_icon_medium"
+            android:alpha="@fraction/btn_opacity_medium"
+            android:background="@drawable/ic_circle_button_background"
+            android:contentDescription="@string/b_button_str"
+            android:src="@drawable/ic_button_b" />
 
-    <ImageButton
-        android:id="@+id/btnDown"
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="2"
-        android:layout_column="1"
-        android:alpha="@fraction/btn_opacity_medium"
-        android:background="@drawable/ic_circle_button_background"
-        android:contentDescription="@string/down_arrow_button_str"
-        android:src="@drawable/ic_arrow_down" />
+    </GridLayout>
 
-    <Space
-        android:layout_width="@dimen/size_icon_medium"
-        android:layout_height="@dimen/size_icon_medium"
-        android:layout_row="2"
-        android:layout_column="2" />
-
-</GridLayout>
+</FrameLayout>

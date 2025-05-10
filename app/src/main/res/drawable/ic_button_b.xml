@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/size_icon_medium"
+    android:height="@dimen/size_icon_medium"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Grupo que traslada y escala el path de 8×8 -->
+    <group
+        android:scaleX="2"
+        android:scaleY="2"
+        android:translateX="4"
+        android:translateY="4">
+
+        <path
+            android:fillColor="@color/black"
+            android:pathData="M0,0 h7 v1 h-7 Z
+                  M0,1 h8 v1 h-8 Z
+                  M0,2 h2 v1 h-2 Z M6,2 h2 v1 h-2 Z
+                  M0,3 h2 v1 h-2 Z M6,3 h2 v1 h-2 Z
+                  M0,4 h7 v1 h-7 Z
+                  M0,5 h2 v1 h-2 Z M6,5 h2 v1 h-2 Z
+                  M0,6 h2 v1 h-2 Z M6,6 h2 v1 h-2 Z
+                  M0,7 h8 v1 h-8 Z" />
+    </group>
+</vector>

@@ -4,4 +4,6 @@
     <string name="down_arrow_button_str">down arrow button</string>
     <string name="left_arrow_button_str">left arrow button</string>
     <string name="right_arrow_button_str">right arrow button</string>
+    <string name="a_button_str">a button</string>
+    <string name="b_button_str">b button</string>
 </resources>

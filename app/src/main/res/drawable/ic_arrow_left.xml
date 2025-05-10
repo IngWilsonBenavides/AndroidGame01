@@ -1,8 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="@dimen/size_icon_small" android:height="@dimen/size_icon_small"
-    android:viewportWidth="24" android:viewportHeight="24" >
-    <path
-        android:fillColor="@color/black"
-        android:pathData="M4,12 L12,4 L12,8 L20,8 L20,16 L12,16 L12,20 Z"/>
+    android:width="@dimen/size_icon_small"
+    android:height="@dimen/size_icon_small"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="@integer/btn_scale_small"
+        android:scaleY="@integer/btn_scale_small"
+        android:translateX="3"
+        android:translateY="3">
+        <path
+            android:fillColor="@color/black"
+            android:pathData="M4,0 h2 v1 h-2 Z
+                  M3,1 h3 v1 h-3 Z
+                  M2,2 h4 v1 h-4 Z
+                  M1,3 h8 v1 h-8 Z
+                  M0,4 h9 v1 h-9 Z
+                  M1,5 h8 v1 h-8 Z
+                  M2,6 h4 v1 h-4 Z
+                  M3,7 h3 v1 h-3 Z
+                  M4,8 h2 v1 h-2 Z" />
+    </group>
 </vector>
