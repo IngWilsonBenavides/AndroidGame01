@@ -8,7 +8,11 @@ open class Mob : Entity() {
     override var yr = 3
     protected var walkDist: Int = 0
     protected var dir: Int = 0
-    private var hitResults = mutableListOf<MutableList<Entity>>()
+    var hurtTime: Int = 0
+
+    override fun tick() {
+        if (hurtTime > 0) hurtTime--
+    }
 
     fun move(xa: Int, ya: Int): Boolean {
         if (xa != 0 || ya != 0) {
@@ -29,44 +33,23 @@ open class Mob : Entity() {
         require(!(xa != 0 && ya != 0)) { "Move2 can only move along one axis at a time!" }
 
         for (c in 0 until 4) {
-            val xt = ((x + xa) + ((c % 2 * 2 - 1) * xr)) shr 4
-            val yt = ((y + ya) + ((c / 2 * 2 - 1) * yr)) shr 4
+            val xt = ((x + xa) + (c % 2 * 2 - 1) * xr) shr 4
+            val yt = ((y + ya) + (c / 2 * 2 - 1) * yr) shr 4
             if (!level.getTile(xt, yt).mayPass(level, xt, yt, this)) {
                 return false
             }
         }
 
-        val isInside: MutableList<Entity>
-        val wasInside: MutableList<Entity>
-
-        if (hitResults.isNotEmpty()) {
-            isInside = hitResults.removeAt(hitResults.lastIndex)
-        } else {
-            isInside = mutableListOf()
-        }
-
-        if (hitResults.isNotEmpty()) {
-            wasInside = hitResults.removeAt(hitResults.lastIndex)
-        } else {
-            wasInside = mutableListOf()
-        }
-
-        level.getEntities(wasInside, x - xr, y - yr, x + xr, y + yr)
-        level.getEntities(isInside, x + xa - xr, y + ya - yr, x + xa + xr, y + ya + yr)
+        val wasInside = level.getEntities(x - xr, y - yr, x + xr, y + yr)
+        val isInside  = level.getEntities(x + xa - xr, y + ya - yr, x + xa + xr, y + ya + yr)
 
         isInside.removeAll(wasInside)
-
         for (e in isInside) {
             if (e === this) continue
             if (e.blocks(this)) {
                 return false
             }
         }
-
-        isInside.clear()
-        wasInside.clear()
-        hitResults.add(wasInside)
-        hitResults.add(isInside)
 
         x += xa
         y += ya
@@ -75,5 +58,9 @@ open class Mob : Entity() {
 
     override fun blocks(mob: Mob): Boolean {
         return true
+    }
+
+    override fun hurt(mob: Mob, i: Int) {
+        hurtTime = 10
     }
 }

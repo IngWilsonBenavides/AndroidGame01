@@ -34,4 +34,6 @@ open class Entity {
     open fun blocks(mob: Mob): Boolean {
         return false
     }
+
+    open fun hurt(mob: Mob, i: Int) {}
 }

@@ -162,6 +162,12 @@ class GameView(
         }
         screen.clear()
         level.renderSprites(screen, xScroll, yScroll)
+        val px = player.x - xScroll
+        val py = player.y - yScroll
+        val label = "p00"
+        val textWidth = label.length * 8
+        Font.draw(label, screen, px - textWidth / 2 - 1, py - 17, Color.get(-1, 0, 0, 0))
+        Font.draw(label, screen, px - textWidth / 2, py - 18, Color.get(-1, 500, 500, 500))
 
         Font.draw("Texto 0123456789.,!?'\"-+=/\\%()<>", screen, 0, 0, Color.get(-1, 555, 555, 555))
         if (!this.hasFocus) {

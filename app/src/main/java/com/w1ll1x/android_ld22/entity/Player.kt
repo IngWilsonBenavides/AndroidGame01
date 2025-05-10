@@ -13,26 +13,43 @@ class Player(private val input: InputHandler) : Mob() {
     private var attackTime = 0
     private var attackDir = 0
     override fun tick() {
+        super.tick()
         var xa = 0
         var ya = 0
 
-        if (input.up) ya--
-        if (input.down) ya++
-        if (input.left) xa--
+        if (input.up)    ya--
+        if (input.down)  ya++
+        if (input.left)  xa--
         if (input.right) xa++
         move(xa, ya)
 
         if (input.attack) {
-            if (!wasAttacking) {
-                attackDir = dir;
-                attackTime = 5;
-                wasAttacking = true;
-            }
+            if (!wasAttacking) attack()
+            wasAttacking = true
         } else {
-            wasAttacking = false;
+            wasAttacking = false
         }
-        if (attackTime > 0)
-            attackTime--;
+
+        if (attackTime > 0) attackTime--
+    }
+
+    private fun attack() {
+        attackDir = dir
+        attackTime = 5
+        when (dir) {
+            0 -> hurt(level.getEntities(x - 8,  y + 4,  x + 8,  y + 12))
+            1 -> hurt(level.getEntities(x - 8,  y - 12, x + 8,  y - 4))
+            3 -> hurt(level.getEntities(x + 4,  y - 8,  x + 12, y + 8))
+            2 -> hurt(level.getEntities(x - 12, y - 8,  x - 4,  y + 8))
+        }
+    }
+
+    private fun hurt(entities: List<Entity>) {
+        for (e in entities) {
+            if (e !== this) {
+                e.hurt(this, 1)
+            }
+        }
     }
 
     override fun render(screen: Screen) {

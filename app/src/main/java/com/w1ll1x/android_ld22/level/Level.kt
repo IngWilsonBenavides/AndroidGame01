@@ -47,12 +47,13 @@ class Level(var w: Int, var h: Int) {
         }
         screen.setOffset(0, 0)
     }
+
     private val rowSprites = mutableListOf<Entity>()
     fun renderSprites(screen: Screen, xScroll: Int, yScroll: Int) {
         val xo = xScroll shr 4
         val yo = yScroll shr 4
-        val w  = (screen.w + 15) shr 4
-        val h  = (screen.h + 15) shr 4
+        val w = (screen.w + 15) shr 4
+        val h = (screen.h + 15) shr 4
 
         screen.setOffset(xScroll, yScroll)
 
@@ -121,20 +122,26 @@ class Level(var w: Int, var h: Int) {
         }
     }
 
-    fun getEntities(result: MutableList<Entity>, x0: Int, y0: Int, x1: Int, y1: Int) {
+    fun getEntities(x0: Int, y0: Int, x1: Int, y1: Int): MutableList<Entity> {
+        val result = mutableListOf<Entity>()
+
         val xt0 = (x0 shr 4) - 1
         val yt0 = (y0 shr 4) - 1
         val xt1 = (x1 shr 4) + 1
         val yt1 = (y1 shr 4) + 1
+
         for (y in yt0..yt1) {
             for (x in xt0..xt1) {
                 if (x < 0 || y < 0 || x >= w || y >= h) continue
-                val entities: List<Entity> = entitiesInTiles[x + y * this.w]
-                for (i in entities.indices) {
-                    val e = entities[i]
-                    if (e.intersects(x0, y0, x1, y1)) result.add(e)
+                val tileEntities = entitiesInTiles[x + y * this.w]
+                for (e in tileEntities) {
+                    if (e.intersects(x0, y0, x1, y1)) {
+                        result.add(e)
+                    }
                 }
             }
         }
+
+        return result
     }
 }

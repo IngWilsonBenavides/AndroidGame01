@@ -11,6 +11,7 @@ class TestMob : Mob() {
     private val shirtColor: Int = random.nextInt(6) * 100 + random.nextInt(6) * 10 + random.nextInt(6)
 
     override fun tick() {
+        super.tick()
         if (!move(xa, ya) || random.nextInt(40) == 0) {
             xa = random.nextInt(3) - 1
             ya = random.nextInt(3) - 1
@@ -39,9 +40,14 @@ class TestMob : Mob() {
         val xo = x - 8
         val yo = y - 11
 
-        screen.render(xo + 8 * flip1, yo + 0, xt + yt * 32, Color.get(-1, 100, shirtColor, 532), flip1);
-        screen.render(xo + 8 - 8 * flip1, yo + 0, xt + 1 + yt * 32, Color.get(-1, 100, shirtColor, 532), flip1);
-        screen.render(xo + 8 * flip2, yo + 8, xt + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
-        screen.render(xo + 8 - 8 * flip2, yo + 8, xt + 1 + (yt + 1) * 32, Color.get(-1, 100, shirtColor, 532), flip2);
+        var col = Color.get(-1, 100, shirtColor, 532)
+        if (hurtTime > 0) {
+            col = Color.get(-1, 555, 555, 555)
+        }
+
+        screen.render(xo + 8 * flip1,     yo,      xt + yt * 32, col, flip1)
+        screen.render(xo + 8 - 8 * flip1, yo,      xt + 1 + yt * 32, col, flip1)
+        screen.render(xo + 8 * flip2,     yo + 8,  xt + (yt + 1) * 32, col, flip2)
+        screen.render(xo + 8 - 8 * flip2, yo + 8,  xt + 1 + (yt + 1) * 32, col, flip2)
     }
 }
