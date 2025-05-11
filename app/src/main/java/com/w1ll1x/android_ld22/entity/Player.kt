@@ -7,8 +7,8 @@ import com.w1ll1x.android_ld22.gfx.Screen
 
 class Player(private val input: InputHandler) : Mob() {
 
-    override var x = 16
-    override var y = 16
+    override var x = 24
+    override var y = 24
     private var wasAttacking = false
     private var attackTime = 0
     private var attackDir = 0
@@ -47,7 +47,7 @@ class Player(private val input: InputHandler) : Mob() {
     private fun hurt(entities: List<Entity>) {
         for (e in entities) {
             if (e !== this) {
-                e.hurt(this, 1)
+                e.hurt(this, 1, attackDir)
             }
         }
     }

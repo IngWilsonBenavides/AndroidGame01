@@ -32,7 +32,7 @@ class InputHandler(rootView: View) {
                     MotionEvent.ACTION_DOWN -> {
                         prop.set(true)
                         v.isPressed = true
-                        Log.d("GameView", "gamepad click")
+                        //Log.d("GameView", "gamepad click")
                     }
                     MotionEvent.ACTION_UP,
                     MotionEvent.ACTION_CANCEL -> {

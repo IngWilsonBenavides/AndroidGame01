@@ -9,21 +9,48 @@ open class Mob : Entity() {
     protected var walkDist: Int = 0
     protected var dir: Int = 0
     var hurtTime: Int = 0
+    protected var xKnockback: Int = 0
+    protected var yKnockback: Int = 0
+    protected var health: Int = 10
 
     override fun tick() {
+        if (health < 0) {
+            remove()
+        }
         if (hurtTime > 0) hurtTime--
     }
 
     fun move(xa: Int, ya: Int): Boolean {
+        if (xKnockback < 0) {
+            move2(-1, 0)
+            xKnockback++
+        }
+        if (xKnockback > 0) {
+            move2(1, 0)
+            xKnockback--
+        }
+        if (yKnockback < 0) {
+            move2(0, -1)
+            yKnockback++
+        }
+        if (yKnockback > 0) {
+            move2(0, 1)
+            yKnockback--
+        }
+
+        if (hurtTime > 0) return true
+
         if (xa != 0 || ya != 0) {
             walkDist++
             if (xa < 0) dir = 2
             if (xa > 0) dir = 3
             if (ya < 0) dir = 1
             if (ya > 0) dir = 0
+
             var stopped = true
             if (xa != 0 && move2(xa, 0)) stopped = false
             if (ya != 0 && move2(0, ya)) stopped = false
+
             return !stopped
         }
         return true
@@ -41,7 +68,7 @@ open class Mob : Entity() {
         }
 
         val wasInside = level.getEntities(x - xr, y - yr, x + xr, y + yr)
-        val isInside  = level.getEntities(x + xa - xr, y + ya - yr, x + xa + xr, y + ya + yr)
+        val isInside = level.getEntities(x + xa - xr, y + ya - yr, x + xa + xr, y + ya + yr)
 
         isInside.removeAll(wasInside)
         for (e in isInside) {
@@ -60,7 +87,16 @@ open class Mob : Entity() {
         return true
     }
 
-    override fun hurt(mob: Mob, i: Int) {
+    override fun hurt(mob: Mob, damage: Int, attackDir: Int) {
+        health -= damage
+        if (attackDir == 0)
+            yKnockback = 6
+        if (attackDir == 1)
+            yKnockback = -6
+        if (attackDir == 2)
+            xKnockback = -6
+        if (attackDir == 3)
+            xKnockback = 6
         hurtTime = 10
     }
 }

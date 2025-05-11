@@ -35,5 +35,5 @@ open class Entity {
         return false
     }
 
-    open fun hurt(mob: Mob, i: Int) {}
+    open fun hurt(mob: Mob, damage: Int, attackDir: Int) {}
 }
