@@ -17,9 +17,9 @@ class Player(private val input: InputHandler) : Mob() {
         var xa = 0
         var ya = 0
 
-        if (input.up)    ya--
-        if (input.down)  ya++
-        if (input.left)  xa--
+        if (input.up) ya--
+        if (input.down) ya++
+        if (input.left) xa--
         if (input.right) xa++
         move(xa, ya)
 
@@ -37,17 +37,17 @@ class Player(private val input: InputHandler) : Mob() {
         attackDir = dir
         attackTime = 5
         when (dir) {
-            0 -> hurt(level.getEntities(x - 8,  y + 4,  x + 8,  y + 12))
-            1 -> hurt(level.getEntities(x - 8,  y - 12, x + 8,  y - 4))
-            3 -> hurt(level.getEntities(x + 4,  y - 8,  x + 12, y + 8))
-            2 -> hurt(level.getEntities(x - 12, y - 8,  x - 4,  y + 8))
+            0 -> hurt(level.getEntities(x - 8, y + 4, x + 8, y + 12))
+            1 -> hurt(level.getEntities(x - 8, y - 12, x + 8, y - 4))
+            3 -> hurt(level.getEntities(x + 4, y - 8, x + 12, y + 8))
+            2 -> hurt(level.getEntities(x - 12, y - 8, x - 4, y + 8))
         }
     }
 
     private fun hurt(entities: List<Entity>) {
         for (e in entities) {
             if (e !== this) {
-                e.hurt(this, 1, attackDir)
+                if (e != this) e.hurt(this, random.nextInt(4) + 1, attackDir);
             }
         }
     }

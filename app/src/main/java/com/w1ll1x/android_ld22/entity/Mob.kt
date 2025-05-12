@@ -1,5 +1,8 @@
 package com.w1ll1x.android_ld22.entity
 
+import com.w1ll1x.android_ld22.entity.particle.TextParticle
+import com.w1ll1x.android_ld22.gfx.Color
+
 
 open class Mob : Entity() {
     override var x: Int = 8
@@ -88,6 +91,7 @@ open class Mob : Entity() {
     }
 
     override fun hurt(mob: Mob, damage: Int, attackDir: Int) {
+        level.add(TextParticle("" + damage, x, y, Color.get(-1, 500, 500, 500)))
         health -= damage
         if (attackDir == 0)
             yKnockback = 6
