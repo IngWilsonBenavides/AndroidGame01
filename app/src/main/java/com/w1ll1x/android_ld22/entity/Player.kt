@@ -2,6 +2,7 @@ package com.w1ll1x.android_ld22.entity
 
 import InputHandler
 import com.w1ll1x.android_ld22.gfx.Color
+import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
 
 
@@ -34,6 +35,7 @@ class Player(private val input: InputHandler) : Mob() {
     }
 
     private fun attack() {
+        walkDist += 8
         attackDir = dir
         attackTime = 5
         when (dir) {
@@ -70,6 +72,13 @@ class Player(private val input: InputHandler) : Mob() {
             }
             xt = 4 + ((walkDist shr 3) and 1) * 2
         }
+
+        val label = "p00"
+        val textWidth = label.length * 8
+        val px = x - textWidth / 2
+        val py = y - 17
+        Font.draw(label, screen, px - 1, py, Color.get(-1, 0, 0, 0))
+        Font.draw(label, screen, px, py - 1, Color.get(-1, 0, 0, 5))
 
         val xo = x - 8
         val yo = y - 11
