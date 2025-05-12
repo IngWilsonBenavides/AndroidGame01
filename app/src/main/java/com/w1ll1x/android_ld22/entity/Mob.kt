@@ -17,7 +17,7 @@ open class Mob : Entity() {
     protected var health: Int = 10
 
     override fun tick() {
-        if (health < 0) {
+        if (health <= 0) {
             remove()
         }
         if (hurtTime > 0) hurtTime--

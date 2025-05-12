@@ -58,7 +58,7 @@ class GameView(
         player = Player(input)
 
         level.add(player)
-        repeat(5 * 1_000) {
+        repeat(2 * 1_000) {
             level.add(TestMob())
         }
 
