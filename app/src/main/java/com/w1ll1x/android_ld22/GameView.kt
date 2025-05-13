@@ -1,6 +1,7 @@
 package com.w1ll1x.android_ld22
 
 import InputHandler
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -19,14 +20,10 @@ import com.w1ll1x.android_ld22.gfx.SpriteSheet
 import com.w1ll1x.android_ld22.level.Level
 
 
-class GameView(
-    context: Context,
-    private val input: InputHandler,
-    attrs: AttributeSet? = null
-) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
+class GameView(context: Context, private val input: InputHandler, attrs: AttributeSet? = null) : SurfaceView(context, attrs), SurfaceHolder.Callback, Runnable {
 
-    private var thread: Thread? = null
     private var hasFocus = true
+    private var thread: Thread? = null
 
     @Volatile
     var running = false
@@ -39,50 +36,15 @@ class GameView(
         private const val NS_PER_TICK = 1_000_000_000.0 / TICKS_PER_SECOND
     }
 
-    private val bufferBitmap: Bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.RGB_565)
-    private val pixels = IntArray(WIDTH * HEIGHT)
+    private val bufferBitmap: Bitmap
+    private val pixels: IntArray
     private lateinit var screen: Screen
 
-    private val colors1 = IntArray(256)
-    private val colors2 = IntArray(256)
+    private val colors1: IntArray
+    private val colors2: IntArray
     private var tickCount = 0
     private var level: Level
     private var player: Player
-
-    init {
-        holder.addCallback(this)
-        isFocusable = true
-        isFocusableInTouchMode = true
-
-        level = Level(64, 64)
-        player = Player(input)
-
-        level.add(player)
-        repeat(2 * 1_000) {
-            level.add(TestMob())
-        }
-
-        var pp = 0
-        for (r in 0..5) {
-            for (g in 0..5) {
-                for (b in 0..5) {
-                    val rr = (r * 255 / 5)
-                    val gg = (g * 255 / 5)
-                    val bb = (b * 255 / 5)
-                    val mid = (rr * 30 + gg * 59 + bb * 11) / 100
-                    val r1 = ((rr + mid) / 2) * 200 / 255 + 10
-                    val g1 = ((gg + mid) / 2) * 200 / 255 + 10
-                    val b1 = ((bb + mid) / 2) * 200 / 255 + 15
-                    colors1[pp] = r1 shl 16 or (g1 shl 8) or b1
-
-                    val r2 = ((rr + mid) / 2) * 200 / 255 + 45
-                    val g2 = ((gg + mid) / 2) * 200 / 255 + 45
-                    val b2 = ((bb + mid) / 2) * 200 / 255 + 55
-                    colors2[pp++] = r2 shl 16 or (g2 shl 8) or b2
-                }
-            }
-        }
-    }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         val preWarmTime = System.nanoTime() + 4_000_000_000L
@@ -212,5 +174,41 @@ class GameView(
     fun onFocusChange(hasFocus: Boolean) {
         this.hasFocus = hasFocus
         Log.i("GameView", "Focus change in GameView: $hasFocus")
+    }
+
+    init {
+        this.bufferBitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.RGB_565)
+        this.pixels = IntArray(WIDTH * HEIGHT)
+        this.colors1 = IntArray(256)
+        this.colors2 = IntArray(256)
+        holder.addCallback(this)
+        isFocusable = true
+        isFocusableInTouchMode = true
+        level = Level(64, 64)
+        player = Player(input)
+        level.add(player)
+        repeat(2 * 1_000) {
+            level.add(TestMob())
+        }
+        var pp = 0
+        for (r in 0..5) {
+            for (g in 0..5) {
+                for (b in 0..5) {
+                    val rr = (r * 255 / 5)
+                    val gg = (g * 255 / 5)
+                    val bb = (b * 255 / 5)
+                    val mid = (rr * 30 + gg * 59 + bb * 11) / 100
+                    val r1 = ((rr + mid) / 2) * 200 / 255 + 10
+                    val g1 = ((gg + mid) / 2) * 200 / 255 + 10
+                    val b1 = ((bb + mid) / 2) * 200 / 255 + 15
+                    colors1[pp] = r1 shl 16 or (g1 shl 8) or b1
+
+                    val r2 = ((rr + mid) / 2) * 200 / 255 + 45
+                    val g2 = ((gg + mid) / 2) * 200 / 255 + 45
+                    val b2 = ((bb + mid) / 2) * 200 / 255 + 55
+                    colors2[pp++] = r2 shl 16 or (g2 shl 8) or b2
+                }
+            }
+        }
     }
 }

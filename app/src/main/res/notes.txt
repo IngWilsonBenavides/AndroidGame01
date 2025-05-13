@@ -1,2 +1,10 @@
 adb connect 192.168.1.10
 adb connect 192.168.1.10:5555
+
+investigar sobre Perlin Noise
+
+adb -s 192.168.1.10:5555 shell
+adb -s 192.168.1.10:5555 install -r app-debug.apk
+adb -s 192.168.1.10:5555 logcat
+adb -s 192.168.1.10:5555 push local/file.txt /sdcard/
+adb -s 192.168.1.10:5555 pull /sdcard/log.txt .
