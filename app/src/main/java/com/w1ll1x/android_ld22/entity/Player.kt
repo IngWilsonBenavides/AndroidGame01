@@ -4,6 +4,7 @@ import InputHandler
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
+import com.w1ll1x.android_ld22.level.Level
 
 
 class Player(private val input: InputHandler) : Mob() {
@@ -103,6 +104,18 @@ class Player(private val input: InputHandler) : Mob() {
         if (attackTime > 0 && attackDir == 0) {
             screen.render(xo + 0, yo + 8 + 4, 6 + 13 * 32, Color.get(-1, 555, 555, 555), 2);
             screen.render(xo + 8, yo + 8 + 4, 6 + 13 * 32, Color.get(-1, 555, 555, 555), 3);
+        }
+    }
+
+    fun findStartPos(level: Level) {
+        while (true) {
+            val x = random.nextInt(level.w)
+            val y = random.nextInt(level.h)
+            if (level.getTile(x, y).mayPass(level, x, y, this)) {
+                this.x = x * 16 + 8
+                this.y = y * 16 + 8
+                return
+            }
         }
     }
 }

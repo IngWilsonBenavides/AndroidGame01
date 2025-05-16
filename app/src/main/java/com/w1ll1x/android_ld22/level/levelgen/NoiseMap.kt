@@ -21,8 +21,8 @@ class NoiseMap @JvmOverloads constructor(
     //val h = 512
 
     init {
-        val w = 512
-        val h = 512
+        val w = 128
+        val h = 128
 
         val map: ByteArray = getMap(w, h)
         bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -108,7 +108,7 @@ class NoiseMap @JvmOverloads constructor(
                 }
                 stepSize /= 2
                 scale *= (scaleMod + 1)
-                scaleMod *= 0.6
+                scaleMod *= 0.3
             } while (stepSize > 1)
 
             return values
@@ -137,19 +137,16 @@ class NoiseMap @JvmOverloads constructor(
 
         fun getMap(w: Int, h: Int): ByteArray {
 
-            // 1) Generamos los dos mapas de ruido
-            val noise1 = generateNoise(w, h, 64)
-            val noise2 = generateNoise(w, h, 128)
+            val noise1 = generateNoise(w, h, w / 4)
+            val noise2 = generateNoise(w, h, w / 4)
 
             val map = ByteArray(w * h)
 
-            // 2) Combinamos ambos mapas y atenuamos radialmente
-            //bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             for (y in 0 until h) {
                 for (x in 0 until w) {
                     val i = x + y * w
                     // suma de ambos mapas
-                    var v = kotlin.math.abs(noise1[i] + noise2[i]) * 5 - 2
+                    var v = kotlin.math.abs(noise1[i] + noise2[i]) * 3 - 2
                     // atenuación radial centrada en [-1..1]
                     var xd = x / (w - 1.0) * 2.0 - 1.0
                     var yd = y / (h - 1.0) * 2.0 - 1.0
@@ -163,18 +160,12 @@ class NoiseMap @JvmOverloads constructor(
                     dist = dist * dist * dist * dist
                     dist = dist * dist * dist * dist
                     v = v + 1 - dist * 20.0
-                    // mapeo a 0..255
 
-                    //val br = if (v < 0) 0 else 255
-
-                    //val col = (0xFF shl 24) or (br shl 16) or (br shl 8) or br
-                    //bitmap.setPixel(x, y, col)
                     map[i] = when {
                         v < 0.0 -> Tile.water.id
                         v > 1.0 -> Tile.rock.id
                         else -> Tile.grass.id
                     }
-
                 }
             }
             return map;

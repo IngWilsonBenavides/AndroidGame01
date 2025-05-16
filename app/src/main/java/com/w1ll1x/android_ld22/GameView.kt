@@ -184,10 +184,12 @@ class GameView(context: Context, private val input: InputHandler, attrs: Attribu
         holder.addCallback(this)
         isFocusable = true
         isFocusableInTouchMode = true
-        level = Level(64, 64)
+        level = Level(128, 128)
         player = Player(input)
+        player.findStartPos(level)
+
         level.add(player)
-        repeat(2 * 1_000) {
+        repeat(2 * 1_00) {
             level.add(TestMob())
         }
         var pp = 0

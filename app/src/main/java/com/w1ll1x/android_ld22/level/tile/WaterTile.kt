@@ -17,6 +17,6 @@ class WaterTile(id: Int) : Tile(id) {
     }
 
     override fun mayPass(level: Level, x: Int, y: Int, e: Entity): Boolean {
-        return true
+        return false
     }
 }
