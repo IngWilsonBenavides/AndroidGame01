@@ -21,5 +21,6 @@ abstract class Tile(id: Int) {
         var tiles: Array<Tile> = Array(256){ Tile.grass }
         var grass: Tile = GrassTile(0)
         var rock: Tile = RockTile(1)
+        var water: Tile = WaterTile(2)
     }
 }

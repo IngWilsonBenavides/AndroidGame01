@@ -15,7 +15,7 @@ class MainActivity : AppCompatActivity() {
         const val TYPE_NOISE = "NoiseMap"
     }
 
-    private val typeActivity: String = TYPE_NOISE
+    private val typeActivity: String = TYPE_GAME
 
     private lateinit var gameView: GameView
 

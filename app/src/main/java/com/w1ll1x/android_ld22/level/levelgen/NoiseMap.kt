@@ -6,9 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import com.w1ll1x.android_ld22.level.tile.Tile
 import java.util.Random
-import kotlin.math.max
-import kotlin.math.min
 
 class NoiseMap @JvmOverloads constructor(
     context: Context,
@@ -16,41 +15,37 @@ class NoiseMap @JvmOverloads constructor(
     defStyle: Int = 0
 ) : View(context, attrs, defStyle) {
 
-    // **PARÁMETROS FIJOS** según tu main Java original
-    private val w = 512
-    private val h = 512
-
     private val paint = Paint()
-    private val bitmap: Bitmap
+    private lateinit var bitmap: Bitmap
+    //val w = 512
+    //val h = 512
 
     init {
-        // 1) Generamos los dos mapas de ruido
-        val noise1 = generateNoise(w, h, 32)
-        val noise2 = generateNoise(w, h, 64)
+        val w = 512
+        val h = 512
 
-        // 2) Combinamos ambos mapas y atenuamos radialmente
+        val map: ByteArray = getMap(w, h)
         bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+
         for (y in 0 until h) {
             for (x in 0 until w) {
                 val i = x + y * w
-                // suma de ambos mapas
-                var v = noise1[i] + noise2[i]
-                // atenuación radial centrada en [-1..1]
-                val xd = x / (w - 1.0) * 2.0 - 1.0
-                val yd = y / (h - 1.0) * 2.0 - 1.0
-                v += 1.0 - (xd * xd + yd * yd) * 4.0
-                // mapeo a 0..255
-
-                val br = if (v < 0) 0 else 255
-                val col = (0xFF shl 24) or (br shl 16) or (br shl 8) or br
-                bitmap.setPixel(x, y, col)
+                val color = when (map[i].toInt()) {
+                    Tile.water.id.toInt() -> 0xFF000080.toInt()    // opaque navy
+                    Tile.grass.id.toInt() -> 0xFF208020.toInt()    // opaque dark green
+                    Tile.rock.id.toInt() -> 0xFF404040.toInt()    // opaque dark gray
+                    else -> 0xFF000000.toInt()    // fallback black
+                }
+                bitmap.setPixel(x, y, color)
             }
         }
+
     }
+
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // Forzamos el tamaño 512×512
-        setMeasuredDimension(w, h)
+        setMeasuredDimension(512, 512)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -62,20 +57,19 @@ class NoiseMap @JvmOverloads constructor(
     companion object {
         private val random = Random()
 
-        // Traducción directa de tu constructor Java (diamond–square)
         private fun generateNoise(w: Int, h: Int, featureSize: Int): DoubleArray {
             val values = DoubleArray(w * h) { 0.0 }
 
             // semilla inicial
             for (y in 0 until w step featureSize) {
                 for (x in 0 until w step featureSize) {
-                    values[(x and (w - 1)) + (y and (h - 1)) * w] =
-                        (random.nextFloat() * 2f - 1f).toDouble()
+                    setSample(values, x, y, w, h, (random.nextFloat() * 2f - 1f).toDouble())
                 }
             }
 
             var stepSize = featureSize
             var scale = 1.0 / w
+            var scaleMod = 1.0
 
             do {
                 val halfStep = stepSize / 2
@@ -104,17 +98,17 @@ class NoiseMap @JvmOverloads constructor(
                         val f = sample(values, x - halfStep, y + halfStep, w, h)
 
                         val H = (a + b + d + e) / 4.0 +
-                                (random.nextFloat() * 2f - 1f) * stepSize * scale
+                                (random.nextFloat() * 2f - 1f) * stepSize * scale * 0.5
                         val G = (a + b + c + f) / 4.0 +
-                                (random.nextFloat() * 2f - 1f) * stepSize * scale
+                                (random.nextFloat() * 2f - 1f) * stepSize * scale * 0.5
 
                         setSample(values, x + halfStep, y, w, h, H)
                         setSample(values, x, y + halfStep, w, h, G)
                     }
                 }
-
                 stepSize /= 2
-                scale *= 1.4
+                scale *= (scaleMod + 1)
+                scaleMod *= 0.6
             } while (stepSize > 1)
 
             return values
@@ -139,6 +133,51 @@ class NoiseMap @JvmOverloads constructor(
             val xi = x and (w - 1)
             val yi = y and (h - 1)
             values[xi + yi * w] = v
+        }
+
+        fun getMap(w: Int, h: Int): ByteArray {
+
+            // 1) Generamos los dos mapas de ruido
+            val noise1 = generateNoise(w, h, 64)
+            val noise2 = generateNoise(w, h, 128)
+
+            val map = ByteArray(w * h)
+
+            // 2) Combinamos ambos mapas y atenuamos radialmente
+            //bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            for (y in 0 until h) {
+                for (x in 0 until w) {
+                    val i = x + y * w
+                    // suma de ambos mapas
+                    var v = kotlin.math.abs(noise1[i] + noise2[i]) * 5 - 2
+                    // atenuación radial centrada en [-1..1]
+                    var xd = x / (w - 1.0) * 2.0 - 1.0
+                    var yd = y / (h - 1.0) * 2.0 - 1.0
+
+                    if (xd < 0)
+                        xd = -xd
+                    if (yd < 0)
+                        yd = -yd
+
+                    var dist = if (xd >= yd) xd else yd
+                    dist = dist * dist * dist * dist
+                    dist = dist * dist * dist * dist
+                    v = v + 1 - dist * 20.0
+                    // mapeo a 0..255
+
+                    //val br = if (v < 0) 0 else 255
+
+                    //val col = (0xFF shl 24) or (br shl 16) or (br shl 8) or br
+                    //bitmap.setPixel(x, y, col)
+                    map[i] = when {
+                        v < 0.0 -> Tile.water.id
+                        v > 1.0 -> Tile.rock.id
+                        else -> Tile.grass.id
+                    }
+
+                }
+            }
+            return map;
         }
     }
 }

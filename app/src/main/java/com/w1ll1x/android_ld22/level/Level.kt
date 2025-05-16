@@ -2,13 +2,15 @@ package com.w1ll1x.android_ld22.level
 
 import com.w1ll1x.android_ld22.entity.Entity
 import com.w1ll1x.android_ld22.gfx.Screen
+import com.w1ll1x.android_ld22.level.levelgen.NoiseMap
 import com.w1ll1x.android_ld22.level.tile.Tile
 import java.util.Collections
 import java.util.Random
 
 
 class Level(var w: Int, var h: Int) {
-    var tiles: ByteArray = ByteArray(w * h)
+    //var tiles: ByteArray = ByteArray(w * h)
+    var tiles: ByteArray = NoiseMap.getMap(w, h)
     var data: ByteArray = ByteArray(w * h)
     lateinit var entitiesInTiles: Array<MutableList<Entity>>
 
@@ -25,13 +27,6 @@ class Level(var w: Int, var h: Int) {
 
     init {
         entitiesInTiles = Array(w * h) { mutableListOf() }
-        val random: Random = Random()
-        for (i in 0 until w * h) {
-            tiles[i] = Tile.grass.id
-            if (random.nextInt(20) == 0) {
-                tiles[i] = Tile.rock.id
-            }
-        }
     }
 
     fun renderBackground(screen: Screen, xScroll: Int, yScroll: Int) {
