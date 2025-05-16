@@ -1,7 +1,8 @@
 <resources>
     <dimen name="size_icon_small">40dp</dimen>
-    <dimen name="size_icon_medium">48dp</dimen>
+    <dimen name="size_icon_medium">56dp</dimen>
     <dimen name="size_icon_large">64dp</dimen>
+
     <dimen name="margin_small">8dp</dimen>
     <dimen name="margin_medium">16dp</dimen>
     <dimen name="margin_large">32dp</dimen>

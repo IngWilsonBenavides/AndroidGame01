@@ -16,27 +16,36 @@ class WaterTile(id: Int) : Tile(id) {
         val l = level.getTile(x - 1, y) != this
         val r = level.getTile(x + 1, y) != this
 
+        // Top‐left corner
         if (!u && !l) {
-            screen.render(x * 16 + 0, y * 16 + 0, 0, col, 0)
+            screen.render(x * 16, y * 16, 0, col, 0)
         } else {
-            // choose 4 if left side transition, else 5; row depends on u
-            val sprite = (if (l) 4 else 5) + (1 - if (u) 0 else 1) * 32
-            screen.render(x * 16 + 0, y * 16 + 0, sprite, transitionColor, 0)
+            val sprite = (if (l) 4 else 5) + (if (u) 0 else 1) * 32
+            screen.render(x * 16, y * 16, sprite, transitionColor, 0)
         }
 
+        // Top‐right corner
         if (!u && !r) {
-            screen.render(x * 16 + 8, y * 16 + 0, 0, col, 0)
+            screen.render(x * 16 + 8, y * 16, 0, col, 0)
         } else {
-            val sprite = (if (r) 6 else 5) + (1 - if (u) 0 else 1) * 32
-            screen.render(x * 16 + 8, y * 16 + 0, sprite, transitionColor, 0)
+            val sprite = (if (r) 6 else 5) + (if (u) 0 else 1) * 32
+            screen.render(x * 16 + 8, y * 16, sprite, transitionColor, 0)
         }
 
+        // Bottom‐left corner
         if (!d && !l) {
-            screen.render(x * 16 + 0, y * 16 + 8, 0, col, 0)
+            screen.render(x * 16, y * 16 + 8, 0, col, 0)
+        } else {
+            val sprite = (if (l) 4 else 5) + (if (d) 2 else 1) * 32
+            screen.render(x * 16, y * 16 + 8, sprite, transitionColor, 0)
         }
 
+        // Bottom‐right corner
         if (!d && !r) {
             screen.render(x * 16 + 8, y * 16 + 8, 0, col, 0)
+        } else {
+            val sprite = (if (r) 6 else 5) + (if (d) 2 else 1) * 32
+            screen.render(x * 16 + 8, y * 16 + 8, sprite, transitionColor, 0)
         }
     }
 
