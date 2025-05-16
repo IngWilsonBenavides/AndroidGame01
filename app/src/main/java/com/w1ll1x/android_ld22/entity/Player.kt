@@ -74,7 +74,7 @@ class Player(private val input: InputHandler) : Mob() {
             xt = 4 + ((walkDist shr 3) and 1) * 2
         }
 
-        val label = "p00"
+        val label = "p0"
         val textWidth = label.length * 8
         val px = x - textWidth / 2
         val py = y - 17
