@@ -168,6 +168,20 @@ class NoiseMap @JvmOverloads constructor(
                     }
                 }
             }
+            for (i in 0 until w * h / 1000) {
+                val x = random.nextInt(w)
+                val y = random.nextInt(h)
+                repeat(60) {
+                    val xx = x + random.nextInt(10) - random.nextInt(10)
+                    val yy = y + random.nextInt(10) - random.nextInt(10)
+                    if (xx in 0 until w && yy in 0 until h) {
+                        val idx = xx + yy * w
+                        if (map[idx] == Tile.grass.id) {
+                            map[idx] = Tile.flower.id
+                        }
+                    }
+                }
+            }
             return map;
         }
     }

@@ -22,5 +22,6 @@ abstract class Tile(id: Int) {
         var grass: Tile = GrassTile(0)
         var rock: Tile = RockTile(1)
         var water: Tile = WaterTile(2)
+        var flower: Tile = FlowerTile(3)
     }
 }

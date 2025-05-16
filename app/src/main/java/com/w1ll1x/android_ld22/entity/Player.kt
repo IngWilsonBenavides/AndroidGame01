@@ -4,7 +4,6 @@ import InputHandler
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Font
 import com.w1ll1x.android_ld22.gfx.Screen
-import com.w1ll1x.android_ld22.level.Level
 
 
 class Player(private val input: InputHandler) : Mob() {
@@ -78,8 +77,8 @@ class Player(private val input: InputHandler) : Mob() {
         val textWidth = label.length * 8
         val px = x - textWidth / 2
         val py = y - 17
-        Font.draw(label, screen, px - 1, py, Color.get(-1, 3, 4, 5))
-        Font.draw(label, screen, px, py - 1, Color.get(-1, 0, 0, 5))
+        Font.draw(label, screen, px - 1, py + 1, Color.get(-1, 0, 0, 1))
+        Font.draw(label, screen, px, py, Color.get(-1, 0, 0, 5))
 
         val xo = x - 8
         val yo = y - 11
