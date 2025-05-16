@@ -78,7 +78,7 @@ class Player(private val input: InputHandler) : Mob() {
         val textWidth = label.length * 8
         val px = x - textWidth / 2
         val py = y - 17
-        Font.draw(label, screen, px - 1, py, Color.get(-1, 0, 0, 0))
+        Font.draw(label, screen, px - 1, py, Color.get(-1, 3, 4, 5))
         Font.draw(label, screen, px, py - 1, Color.get(-1, 0, 0, 5))
 
         val xo = x - 8
@@ -104,18 +104,6 @@ class Player(private val input: InputHandler) : Mob() {
         if (attackTime > 0 && attackDir == 0) {
             screen.render(xo + 0, yo + 8 + 4, 6 + 13 * 32, Color.get(-1, 555, 555, 555), 2);
             screen.render(xo + 8, yo + 8 + 4, 6 + 13 * 32, Color.get(-1, 555, 555, 555), 3);
-        }
-    }
-
-    fun findStartPos(level: Level) {
-        while (true) {
-            val x = random.nextInt(level.w)
-            val y = random.nextInt(level.h)
-            if (level.getTile(x, y).mayPass(level, x, y, this)) {
-                this.x = x * 16 + 8
-                this.y = y * 16 + 8
-                return
-            }
         }
     }
 }

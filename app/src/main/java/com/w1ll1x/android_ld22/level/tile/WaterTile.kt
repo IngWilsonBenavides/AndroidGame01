@@ -9,7 +9,7 @@ class WaterTile(id: Int) : Tile(id) {
 
     override fun render(screen: Screen, level: Level, x: Int, y: Int) {
         val col = Color.get(4, 4, 5, 5)
-        val transitionColor = Color.get(0, 4, 20, level.grassColor)
+        val transitionColor = Color.get(100, 4, 211, level.grassColor)
 
         val u = level.getTile(x, y - 1) != this
         val d = level.getTile(x, y + 1) != this

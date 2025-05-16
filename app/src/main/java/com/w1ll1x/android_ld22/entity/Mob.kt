@@ -2,6 +2,7 @@ package com.w1ll1x.android_ld22.entity
 
 import com.w1ll1x.android_ld22.entity.particle.TextParticle
 import com.w1ll1x.android_ld22.gfx.Color
+import com.w1ll1x.android_ld22.level.Level
 
 
 open class Mob : Entity() {
@@ -102,5 +103,17 @@ open class Mob : Entity() {
         if (attackDir == 3)
             xKnockback = 6
         hurtTime = 10
+    }
+
+    fun findStartPos(level: Level) {
+        while (true) {
+            val x = random.nextInt(level.w)
+            val y = random.nextInt(level.h)
+            if (level.getTile(x, y).mayPass(level, x, y, this)) {
+                this.x = x * 16 + 8
+                this.y = y * 16 + 8
+                return
+            }
+        }
     }
 }

@@ -189,8 +189,10 @@ class GameView(context: Context, private val input: InputHandler, attrs: Attribu
         player.findStartPos(level)
 
         level.add(player)
-        repeat(2 * 1_00) {
-            level.add(TestMob())
+        repeat(1 * 1_000) {
+            val mob = TestMob()
+            mob.findStartPos(level)
+            level.add(mob)
         }
         var pp = 0
         for (r in 0..5) {
