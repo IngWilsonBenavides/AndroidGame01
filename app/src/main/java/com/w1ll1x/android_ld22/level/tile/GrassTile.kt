@@ -14,8 +14,8 @@ class GrassTile(id: Int) : Tile(id) {
             level.grassColor + 111
         )
         screen.render(x * 16 + 0, y * 16 + 0, 0, col, 0)
-        screen.render(x * 16 + 8, y * 16 + 0, 0, col, 0)
-        screen.render(x * 16 + 0, y * 16 + 8, 0, col, 0)
-        screen.render(x * 16 + 8, y * 16 + 8, 0, col, 0)
+        screen.render(x * 16 + 8, y * 16 + 0, 1, col, 0)
+        screen.render(x * 16 + 0, y * 16 + 8, 2, col, 0)
+        screen.render(x * 16 + 8, y * 16 + 8, 3, col, 0)
     }
 }
