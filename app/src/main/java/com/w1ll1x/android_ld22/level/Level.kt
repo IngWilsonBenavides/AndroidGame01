@@ -5,14 +5,12 @@ import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.level.levelgen.NoiseMap
 import com.w1ll1x.android_ld22.level.tile.Tile
 import java.util.Collections
-import java.util.Random
 
 
 class Level(var w: Int, var h: Int) {
-    //var tiles: ByteArray = ByteArray(w * h)
-    var tiles: ByteArray = NoiseMap.getMap(w, h)
-    var data: ByteArray = ByteArray(w * h)
-    lateinit var entitiesInTiles: Array<MutableList<Entity>>
+    var tiles: ByteArray
+    var data: ByteArray
+    var entitiesInTiles: Array<MutableList<Entity>>
 
     var grassColor: Int = 141
 
@@ -27,6 +25,9 @@ class Level(var w: Int, var h: Int) {
 
     init {
         entitiesInTiles = Array(w * h) { mutableListOf() }
+        val maps: Array<ByteArray> = NoiseMap.getMap(w, h)
+        tiles = maps[0]
+        data = maps[1]
     }
 
     fun renderBackground(screen: Screen, xScroll: Int, yScroll: Int) {
@@ -76,6 +77,25 @@ class Level(var w: Int, var h: Int) {
     internal fun getTile(x: Int, y: Int): Tile {
         if (x < 0 || y < 0 || x >= w || y >= h) return Tile.rock
         return Tile.tiles[this.tiles[x + y * w].toInt()]
+    }
+
+    fun setTile(x: Int, y: Int, t: Tile, dataVal: Int) {
+        if (x < 0 || y < 0 || x >= w || y >= h)
+            return
+        tiles[x + y * w] = t.id
+        data[x + y * w] = dataVal.toByte()
+    }
+
+    fun getData(x: Int, y: Int): Int {
+        if (x < 0 || y < 0 || x >= w || y >= h)
+            return 0
+        return data[x + y * w].toInt() and 0xff
+    }
+
+    fun setData(x: Int, y: Int, value: Int) {
+        if (x < 0 || y < 0 || x >= w || y >= h)
+            return
+        data[x + y * w] = value.toByte()
     }
 
     fun add(entity: Entity) {

@@ -39,20 +39,35 @@ class Player(private val input: InputHandler) : Mob() {
         attackDir = dir
         attackTime = 5
         when (dir) {
-            0 -> hurt(level.getEntities(x - 8, y + 4, x + 8, y + 12))
-            1 -> hurt(level.getEntities(x - 8, y - 12, x + 8, y - 4))
-            3 -> hurt(level.getEntities(x + 4, y - 8, x + 12, y + 8))
-            2 -> hurt(level.getEntities(x - 12, y - 8, x - 4, y + 8))
+            0 -> hurt(x - 8, y + 4, x + 8, y + 12)
+            1 -> hurt(x - 8, y - 12, x + 8, y - 4)
+            3 -> hurt(x + 4, y - 8, x + 12, y + 8)
+            2 -> hurt(x - 12, y - 8, x - 4, y + 8)
         }
     }
 
-    private fun hurt(entities: List<Entity>) {
+    private fun hurt(x0: Int, y0: Int, x1: Int, y1: Int) {
+        val xt0 = x0 shr 4
+        val yt0 = y0 shr 4
+        val xt1 = x1 shr 4
+        val yt1 = y1 shr 4
+
+        for (y in yt0..yt1) {
+            for (x in xt0..xt1) {
+                if (x >= 0 && y >= 0 && x < level.w && y < level.h) {
+                    level.getTile(x, y).hurt(level, x, y, this, random.nextInt(4) + 1, attackDir)
+                }
+            }
+        }
+
+        val entities = level.getEntities(x0, y0, x1, y1)
         for (e in entities) {
             if (e !== this) {
-                if (e != this) e.hurt(this, random.nextInt(4) + 1, attackDir);
+                e.hurt(this, random.nextInt(4) + 1, attackDir)
             }
         }
     }
+
 
     override fun render(screen: Screen) {
         var xt = 0

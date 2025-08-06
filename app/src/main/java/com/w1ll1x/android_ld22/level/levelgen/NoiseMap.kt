@@ -17,14 +17,12 @@ class NoiseMap @JvmOverloads constructor(
 
     private val paint = Paint()
     private lateinit var bitmap: Bitmap
-    //val w = 512
-    //val h = 512
 
     init {
         val w = 128
         val h = 128
 
-        val map: ByteArray = getMap(w, h)
+        val map: ByteArray = getMap(w, h)[0]
         bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
 
         for (y in 0 until h) {
@@ -44,13 +42,11 @@ class NoiseMap @JvmOverloads constructor(
 
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Forzamos el tamaño 512×512
         setMeasuredDimension(512, 512)
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // Dibujamos el bitmap a toda la superficie de la vista
         canvas.drawBitmap(bitmap, 0f, 0f, paint)
     }
 
@@ -60,7 +56,6 @@ class NoiseMap @JvmOverloads constructor(
         private fun generateNoise(w: Int, h: Int, featureSize: Int): DoubleArray {
             val values = DoubleArray(w * h) { 0.0 }
 
-            // semilla inicial
             for (y in 0 until w step featureSize) {
                 for (x in 0 until w step featureSize) {
                     setSample(values, x, y, w, h, (random.nextFloat() * 2f - 1f).toDouble())
@@ -74,7 +69,6 @@ class NoiseMap @JvmOverloads constructor(
             do {
                 val halfStep = stepSize / 2
 
-                // diamond
                 for (y in 0 until w step stepSize) {
                     for (x in 0 until w step stepSize) {
                         val a = sample(values, x, y, w, h)
@@ -87,7 +81,6 @@ class NoiseMap @JvmOverloads constructor(
                     }
                 }
 
-                // square
                 for (y in 0 until w step stepSize) {
                     for (x in 0 until w step stepSize) {
                         val a = sample(values, x, y, w, h)
@@ -135,12 +128,13 @@ class NoiseMap @JvmOverloads constructor(
             values[xi + yi * w] = v
         }
 
-        fun getMap(w: Int, h: Int): ByteArray {
+        fun getMap(w: Int, h: Int): Array<ByteArray> {
 
             val noise1 = generateNoise(w, h, w / 4)
             val noise2 = generateNoise(w, h, w / 4)
 
             val map = ByteArray(w * h)
+            val data = ByteArray(w * h)
 
             for (y in 0 until h) {
                 for (x in 0 until w) {
@@ -163,26 +157,29 @@ class NoiseMap @JvmOverloads constructor(
 
                     map[i] = when {
                         v < 0.0 -> Tile.water.id
-                        v > 1.0 -> Tile.rock.id
+                        v > 2.0 -> Tile.rock.id
                         else -> Tile.grass.id
                     }
                 }
             }
-            for (i in 0 until w * h / 1000) {
+            for (i in 0 until w * h / 400) {
                 val x = random.nextInt(w)
                 val y = random.nextInt(h)
-                repeat(60) {
-                    val xx = x + random.nextInt(10) - random.nextInt(10)
-                    val yy = y + random.nextInt(10) - random.nextInt(10)
+                val col = random.nextInt(4)
+
+                for(j in 0 until 30) {
+                    val xx = x + random.nextInt(5) - random.nextInt(5)
+                    val yy = y + random.nextInt(5) - random.nextInt(5)
+
                     if (xx in 0 until w && yy in 0 until h) {
-                        val idx = xx + yy * w
-                        if (map[idx] == Tile.grass.id) {
-                            map[idx] = Tile.flower.id
+                        if (map[xx + yy * w] == Tile.grass.id) {
+                            map[xx + yy * w] = Tile.flower.id
+                            data[xx + yy * w] = (col + random.nextInt(4) * 16).toByte()
                         }
                     }
                 }
             }
-            return map;
+            return arrayOf(map, data);
         }
     }
 }

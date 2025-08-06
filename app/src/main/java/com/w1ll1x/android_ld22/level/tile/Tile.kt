@@ -1,6 +1,7 @@
 package com.w1ll1x.android_ld22.level.tile
 
 import com.w1ll1x.android_ld22.entity.Entity
+import com.w1ll1x.android_ld22.entity.Mob
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.level.Level
 
@@ -15,6 +16,10 @@ abstract class Tile(id: Int) {
 
     open fun mayPass(level: Level, x: Int, y: Int, e: Entity): Boolean {
         return true
+    }
+
+    open fun hurt(level: Level, x: Int, y: Int, source: Mob, dmg: Int, attackDir: Int) {
+
     }
 
     companion object {
