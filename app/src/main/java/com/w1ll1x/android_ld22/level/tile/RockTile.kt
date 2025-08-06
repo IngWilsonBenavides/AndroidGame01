@@ -1,6 +1,8 @@
 package com.w1ll1x.android_ld22.level.tile
 
 import com.w1ll1x.android_ld22.entity.Entity
+import com.w1ll1x.android_ld22.entity.Mob
+import com.w1ll1x.android_ld22.entity.particle.TextParticle
 import com.w1ll1x.android_ld22.gfx.Color
 import com.w1ll1x.android_ld22.gfx.Screen
 import com.w1ll1x.android_ld22.level.Level
@@ -61,5 +63,15 @@ class RockTile(id: Int) : Tile(id) {
 
     override fun mayPass(level: Level, x: Int, y: Int, e: Entity): Boolean {
         return false
+    }
+
+    override fun hurt(level: Level, x: Int, y: Int, source: Mob, dmg: Int, attackDir: Int) {
+        val damage = level.getData(x, y) + dmg
+        level.add(TextParticle("" + dmg, x * 16 + 8, y * 16 + 8, Color.get(-1, 500, 500, 500)))
+        if (damage > 32) {
+            level.setTile(x, y, grass, 0)
+        } else {
+            level.setData(x, y, damage)
+        }
     }
 }

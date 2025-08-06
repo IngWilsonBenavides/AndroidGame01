@@ -157,7 +157,7 @@ class NoiseMap @JvmOverloads constructor(
 
                     map[i] = when {
                         v < 0.0 -> Tile.water.id
-                        v > 2.0 -> Tile.rock.id
+                        v > 1.0 -> Tile.rock.id
                         else -> Tile.grass.id
                     }
                 }

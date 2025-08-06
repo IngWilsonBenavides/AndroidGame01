@@ -13,9 +13,9 @@ class TextParticle(
 ) : Entity() {
 
     private var time = 0
-    private var xa = random.nextGaussian() * 0.1
-    private var ya = random.nextGaussian() * 0.1
-    private var za = random.nextFloat().toDouble() + 1.0
+    private var xa = random.nextGaussian() * 0.3
+    private var ya = random.nextGaussian() * 0.15
+    private var za = random.nextFloat().toDouble() * 0.7 + 1.0
 
     private var xx = x.toDouble()
     private var yy = y.toDouble()
@@ -40,20 +40,18 @@ class TextParticle(
             xa *= 0.6
             ya *= 0.6
         }
-        za -= 0.1
+        za -= 0.15
         x = xx.toInt()
         y = yy.toInt()
     }
 
     override fun render(screen: Screen) {
+        Font.draw(msg, screen, x - msg.length * 4, y, Color.get(-1, 0, 0, 0))
         Font.draw(
-            msg,
-            screen,
-            x - msg.length * 4 + 1,
+            msg, screen, x - msg.length * 4 + 1,
             y - zz.toInt() + 1,
             Color.get(-1, 0, 0, 0)
         )
-        // texto principal
         Font.draw(
             msg,
             screen,

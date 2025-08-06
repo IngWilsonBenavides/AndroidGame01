@@ -189,7 +189,7 @@ class GameView(context: Context, private val input: InputHandler, attrs: Attribu
         player.findStartPos(level)
 
         level.add(player)
-        repeat(5 * 1_00) {
+        repeat(5 * 1_000) {
             val mob = TestMob()
             mob.findStartPos(level)
             level.add(mob)

@@ -44,6 +44,21 @@ class Player(private val input: InputHandler) : Mob() {
             3 -> hurt(x + 4, y - 8, x + 12, y + 8)
             2 -> hurt(x - 12, y - 8, x - 4, y + 8)
         }
+
+        var xt = x shr 4
+        var yt = y shr 4
+        if (attackDir == 0)
+            yt = (y + 8) shr 4
+        if (attackDir == 1)
+            yt = (y - 8) shr 4
+        if (attackDir == 2)
+            xt = (x - 8) shr 4
+        if (attackDir == 3)
+            xt = (x + 8) shr 4
+
+        if (xt >= 0 && yt >= 0 && xt < level.w && yt < level.h) {
+            level.getTile(xt, yt).hurt(level, xt, yt, this, random.nextInt(4) + 1, attackDir)
+        }
     }
 
     private fun hurt(x0: Int, y0: Int, x1: Int, y1: Int) {
